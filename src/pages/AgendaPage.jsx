@@ -10,6 +10,7 @@ import {
 import { Spinner, ErrorBox } from '../components/shared/UI'
 import { VisaoDia } from '../components/salao/VisaoDia'
 import { FinanceiroMes } from '../components/salao/FinanceiroMes'
+import { FinanceiroPeriodo } from '../components/salao/FinanceiroPeriodo'
 import { toLocalISODate } from '../components/salao/format'
 
 // ─── Tela de senha da equipe ──────────────────────────────────────────────────
@@ -275,6 +276,8 @@ export default function AgendaPage({ active = true }) {
             onRefresh={refetchDia}
           />
         ) : (
+          <div className="space-y-5">
+          <FinanceiroPeriodo senha={senha} />
           <FinanceiroMes
             ano={mesRef.ano}
             mes={mesRef.mes}
@@ -286,6 +289,7 @@ export default function AgendaPage({ active = true }) {
             onRefresh={refetchMes}
             onOpenDateInAgenda={abrirDiaNaAgenda}
           />
+          </div>
         )}
       </div>
     </div>

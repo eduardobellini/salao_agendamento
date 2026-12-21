@@ -411,6 +411,21 @@ export function useFinanceiroMes(senha, ano, mes, enabled = true) {
   return { dados, loading, error, needsMigration, refetch }
 }
 
+/** Faturamento de um intervalo de datas escolhido no painel (ISO yyyy-mm-dd). */
+export async function buscarFinanceiroPeriodo(senha, inicio, fim) {
+  const { data, error } = await supabase.rpc('painel_financeiro_periodo', {
+    p_senha: senha,
+    p_inicio: inicio,
+    p_fim: fim,
+  })
+  if (error) {
+    if (sessaoExpirou(error)) throw new Error('Sua sessão expirou. Entre de novo no painel.')
+    if (error.code === 'P0001') throw new Error(limparErro(error.message))
+    throw new Error('Não foi possível calcular o faturamento deste período.')
+  }
+  return data
+}
+
 /** Desmarca um horário diretamente pela área do salão. */
 export async function cancelarAgendamentoSalao(senha, id) {
   const { data: gcalEventId, error } = await supabase.rpc('cancelar_agendamento_salao', {

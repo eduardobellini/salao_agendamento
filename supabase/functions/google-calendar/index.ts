@@ -186,6 +186,27 @@ Deno.serve(async (req) => {
 
   try {
     const body = await req.json().catch(() => null)
+
+    // ── Limpeza diária: tira da agenda os eventos com mais de 30 dias ────────
+    // Chamada pelo pg_cron. Não recebe parâmetros e só apaga o que a regra de
+    // retenção já manda apagar, então chamá-la de fora não causa dano.
+    if (body?.action === 'limpar') {
+      const calId = Deno.env.get('GOOGLE_CALENDAR_ID')
+      if (!calId) throw new Error('Secret GOOGLE_CALENDAR_ID não configurado')
+      const banco = db()
+      // "Hoje" em Brasília (UTC-3) menos 30 dias.
+      const limite = new Date(Date.now() - 3 * 3600_000 - 30 * 86400_000).toISOString().slice(0, 10)
+      const antigos = await banco.get(
+        'data=lt.' + limite + '&gcal_event_id=not.is.null&gcal_event_id=neq.' + PENDENTE +
+          '&select=id,gcal_event_id&order=data.asc&limit=40',
+      )
+      for (const ag of antigos) {
+        await apagarEvento(calId, ag.gcal_event_id)
+        await banco.patch('id=eq.' + ag.id, { gcal_event_id: null })
+      }
+      return json({ ok: true })
+    }
+
     const id   = body?.agendamentoId
     if (typeof id !== 'string' || !UUID_RE.test(id)) {
       return json({ error: 'Pedido inválido.' }, 400)

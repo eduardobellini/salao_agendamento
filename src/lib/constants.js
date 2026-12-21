@@ -37,7 +37,7 @@ Os dados são utilizados exclusivamente para: (a) confirmar e gerenciar seu agen
 O tratamento se fundamenta na execução de contrato (art. 7º, V) e no legítimo interesse do salão (art. 7º, IX).
 
 **4. Prazo de Guarda**
-Os dados são armazenados por até 12 meses após o agendamento para fins de histórico e controle interno, sendo então excluídos de forma segura.
+Seu nome e telefone são apagados automaticamente 30 dias após o atendimento, tanto do nosso sistema quanto da agenda do salão. Depois disso guardamos apenas a data, o serviço e o valor, sem identificação, para controle financeiro.
 
 **5. Compartilhamento**
 Seus dados não são vendidos. Eles são acessados pela equipe do salão e ficam armazenados em prestadores de serviço que operam o sistema: Supabase (banco de dados) e Google Agenda (calendário interno do salão, onde seu nome, WhatsApp e serviço aparecem no evento do atendimento).
