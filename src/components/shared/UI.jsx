@@ -141,7 +141,7 @@ export function Spinner({ size = 'md', color = 'brand' }) {
     <div
       role="status"
       aria-label="Carregando"
-      className={`${sizes[size]} ${colors[color]} rounded-full animate-spin`}
+      className={`${sizes[size]} ${colors[color]} rounded-full animate-spin-slow`}
     />
   )
 }
@@ -150,7 +150,7 @@ export function Spinner({ size = 'md', color = 'brand' }) {
 export function Carregando({ children = 'Carregando…', className = '' }) {
   return (
     <div role="status" className={`flex flex-col items-center justify-center gap-3 py-12 ${className}`}>
-      <div aria-hidden="true" className="w-8 h-8 border-[2px] border-brand-200 border-t-brand-500 rounded-full animate-spin" />
+      <div aria-hidden="true" className="w-8 h-8 border-[2px] border-brand-200 border-t-brand-500 rounded-full animate-spin-slow" />
       <p className="text-sm text-gray-500">{children}</p>
     </div>
   )
