@@ -18,12 +18,14 @@ export const COR_MAP = {
   amber:  { bg: 'bg-amber-100',  text: 'text-amber-700',  border: 'border-amber-400',  dot: 'bg-amber-400'  },
 }
 
-const hoje = new Date().toLocaleDateString('pt-BR')
+// Data da última revisão destes textos. Atualize à mão quando mudar o conteúdo
+// (antes mostrava sempre a data de hoje, o que não era verdade).
+const ATUALIZADO_EM = '21/12/2026'
 
 export const PRIVACY_TEXT = `
 **Política de Privacidade**
 
-Última atualização: ${hoje}
+Última atualização: ${ATUALIZADO_EM}
 
 **1. Dados Coletados**
 Coletamos: nome completo, número de WhatsApp, serviço escolhido, profissional preferida, data e horário do agendamento.
@@ -38,7 +40,7 @@ O tratamento se fundamenta na execução de contrato (art. 7º, V) e no legítim
 Os dados são armazenados por até 12 meses após o agendamento para fins de histórico e controle interno, sendo então excluídos de forma segura.
 
 **5. Compartilhamento**
-Seus dados não são vendidos nem compartilhados com terceiros, exceto com a profissional responsável pelo seu atendimento.
+Seus dados não são vendidos. Eles são acessados pela equipe do salão e ficam armazenados em prestadores de serviço que operam o sistema: Supabase (banco de dados) e Google Agenda (calendário interno do salão, onde seu nome, WhatsApp e serviço aparecem no evento do atendimento).
 
 **6. Seus Direitos**
 Você pode solicitar: acesso, correção, exclusão, portabilidade e revogação do consentimento. Entre em contato pelo WhatsApp do salão.
@@ -50,7 +52,7 @@ Utilizamos infraestrutura segura (Supabase) com criptografia em trânsito (TLS) 
 export const TERMS_TEXT = `
 **Termos de Uso**
 
-Última atualização: ${hoje}
+Última atualização: ${ATUALIZADO_EM}
 
 **1. Agendamento**
 Ao confirmar, você reserva um horário exclusivo com a profissional escolhida. O salão se compromete a respeitar o horário agendado.

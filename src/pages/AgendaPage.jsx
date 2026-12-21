@@ -3,7 +3,9 @@ import {
   useFuncionarias,
   usePainelDoDia,
   useFinanceiroMes,
-  validarSenhaAgenda,
+  entrarNaAgenda,
+  sairDaAgenda,
+  EVENTO_SESSAO_EXPIRADA,
 } from '../hooks/useAgendamento'
 import { Spinner, ErrorBox } from '../components/shared/UI'
 import { VisaoDia } from '../components/salao/VisaoDia'
@@ -18,14 +20,16 @@ function PasswordScreen({ onAuth }) {
   const [err, setErr] = useState(null)
   const [loading, setLoading] = useState(false)
 
-  // A senha é conferida no servidor: ela nunca fica exposta no código do site.
+  // A senha é conferida no servidor, que devolve um token de sessão temporário.
+  // É o token (e não a senha) que fica na memória e autoriza as consultas.
   async function submit(e) {
     e.preventDefault()
     setLoading(true)
     setErr(null)
     try {
-      if (await validarSenhaAgenda(val)) {
-        onAuth(val)
+      const token = await entrarNaAgenda(val)
+      if (token) {
+        onAuth(token)
       } else {
         setErr('Senha incorreta. Confira e tente de novo.')
         setVal('')
@@ -105,8 +109,16 @@ function PasswordScreen({ onAuth }) {
 // ─── Painel Principal do Salão (Dia a dia + Financeiro do Mês) ────────────────
 
 export default function AgendaPage({ active = true }) {
-  // A senha fica só em memória (nunca em localStorage) e autoriza cada consulta no servidor.
+  // Token de sessão devolvido pelo login. Fica só em memória (nunca em
+  // localStorage), vale 12 h e autoriza cada consulta no servidor.
   const [senha, setSenha] = useState(null)
+
+  // Sessão vencida ou revogada (ex.: a senha foi trocada): volta para o login.
+  useEffect(() => {
+    const expirar = () => setSenha(null)
+    window.addEventListener(EVENTO_SESSAO_EXPIRADA, expirar)
+    return () => window.removeEventListener(EVENTO_SESSAO_EXPIRADA, expirar)
+  }, [])
   const [secao, setSecao] = useState('dia') // 'dia' | 'financeiro'
 
   const [date, setDate] = useState(() => {
@@ -191,7 +203,7 @@ export default function AgendaPage({ active = true }) {
 
             <button
               type="button"
-              onClick={() => setSenha(null)}
+              onClick={() => { sairDaAgenda(senha); setSenha(null) }}
               className="h-10 px-3 rounded-xl bg-white ring-1 ring-inset ring-gray-200
                 hover:bg-gray-50 active:scale-95 text-gray-600 text-xs font-semibold
                 flex items-center gap-1.5 transition"

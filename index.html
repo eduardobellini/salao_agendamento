@@ -31,10 +31,14 @@
       rel="stylesheet"
     />
 
-    <!-- Tabler Icons webfont (versão fixa para evitar mudanças inesperadas) -->
+    <!-- Tabler Icons webfont: versão fixa + integrity, para o navegador recusar
+         o arquivo se o conteúdo servido pela CDN for alterado. Ao trocar de
+         versão, gere o novo hash (sha384) e atualize o atributo. -->
     <link
       rel="stylesheet"
       href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.49.0/dist/tabler-icons.min.css"
+      integrity="sha384-IcAOG/1tqv9Qnam+j3mZYPAFcNQMnQpMcafc8Nsvd44AUeTCzhUzdQiJkrROmqW6"
+      crossorigin="anonymous"
     />
   </head>
   <body class="antialiased">

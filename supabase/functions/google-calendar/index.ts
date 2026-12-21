@@ -27,6 +27,7 @@
 const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
 }
 
 function b64url(buf: ArrayBuffer): string {
@@ -118,132 +119,185 @@ async function getToken(): Promise<string> {
   return getAccessToken(jwt)
 }
 
+// ─── Segurança ───────────────────────────────────────────────────────────────
+// Esta função é pública (verify_jwt = false), então NÃO confia em nada que vem
+// do navegador além do ID do agendamento:
+//   • os dados do evento (nome, telefone, serviços, horário) são lidos do banco;
+//   • só cria evento para agendamento confirmado que ainda não tem evento;
+//   • só apaga o evento de um agendamento que já está cancelado no banco.
+// Assim, quem chamar a função direto não consegue criar eventos falsos nem
+// apagar eventos de atendimentos válidos.
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+const PENDENTE = 'pendente'   // marca "evento sendo criado" (evita duplicar)
+
+function json(body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...CORS, 'Content-Type': 'application/json' },
+  })
+}
+
+// O Google Agenda interpreta HTML na descrição: tira < > e caracteres de controle.
+function limpar(v: unknown, max = 120): string {
+  return String(v ?? '').replace(/[<>\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max)
+}
+
+function db() {
+  const url = Deno.env.get('SUPABASE_URL')
+  const key = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
+  if (!url || !key) throw new Error('SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY ausentes')
+  const headers = { apikey: key, Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' }
+  return {
+    async get(query: string) {
+      const res = await fetch(url + '/rest/v1/agendamentos?' + query, { headers })
+      if (!res.ok) throw new Error('Leitura do agendamento falhou: ' + (await res.text()))
+      return await res.json() as Record<string, any>[]
+    },
+    // Devolve as linhas alteradas (vazio = o filtro não casou com nenhuma).
+    async patch(query: string, body: Record<string, unknown>) {
+      const res = await fetch(url + '/rest/v1/agendamentos?' + query, {
+        method: 'PATCH',
+        headers: { ...headers, Prefer: 'return=representation' },
+        body: JSON.stringify(body),
+      })
+      if (!res.ok) throw new Error('Atualização do agendamento falhou: ' + (await res.text()))
+      return await res.json() as Record<string, any>[]
+    },
+  }
+}
+
+async function apagarEvento(calendarId: string, eventId: string) {
+  const token = await getToken()
+  const res = await fetch(
+    'https://www.googleapis.com/calendar/v3/calendars/' + encodeURIComponent(calendarId) +
+      '/events/' + encodeURIComponent(eventId),
+    { method: 'DELETE', headers: { Authorization: 'Bearer ' + token } },
+  )
+  // 404/410 = já não existe: o resultado desejado é o mesmo.
+  if (!res.ok && res.status !== 404 && res.status !== 410) {
+    throw new Error('Google Calendar delete: ' + (await res.text()))
+  }
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS })
+  if (req.method !== 'POST') return json({ error: 'Método não permitido.' }, 405)
 
   try {
-    const body       = await req.json()
+    const body = await req.json().catch(() => null)
+    const id   = body?.agendamentoId
+    if (typeof id !== 'string' || !UUID_RE.test(id)) {
+      return json({ error: 'Pedido inválido.' }, 400)
+    }
+
     const calendarId = Deno.env.get('GOOGLE_CALENDAR_ID')
     if (!calendarId) throw new Error('Secret GOOGLE_CALENDAR_ID não configurado')
+    const banco = db()
 
-    // ── Deletar evento ────────────────────────────────────────────────────────
+    // ── Apagar o evento de um agendamento cancelado ───────────────────────────
     if (body.action === 'delete') {
-      const { gcalEventId } = body
-      if (!gcalEventId) return new Response(JSON.stringify({ ok: true }), {
-        headers: { ...CORS, 'Content-Type': 'application/json' },
-      })
-
-      const token  = await getToken()
-      const gcRes  = await fetch(
-        `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(calendarId)}/events/${encodeURIComponent(gcalEventId)}`,
-        { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } },
-      )
-      if (!gcRes.ok && gcRes.status !== 410) {
-        const txt = await gcRes.text()
-        throw new Error(`Google Calendar delete: ${txt}`)
+      const [ag] = await banco.get('id=eq.' + id + '&select=status,gcal_event_id')
+      if (!ag || ag.status !== 'cancelado' || !ag.gcal_event_id || ag.gcal_event_id === PENDENTE) {
+        return json({ ok: true })   // nada a fazer (e nada a revelar)
       }
-      return new Response(JSON.stringify({ ok: true }), {
-        headers: { ...CORS, 'Content-Type': 'application/json' },
-      })
+      await apagarEvento(calendarId, ag.gcal_event_id)
+      await banco.patch('id=eq.' + id + '&status=eq.cancelado', { gcal_event_id: null })
+      return json({ ok: true })
     }
 
-    // ── Criar evento ──────────────────────────────────────────────────────────
-    const {
-      agendamentoId,      // para salvar o ID do evento de volta no banco
-      servicos,           // [{ nome, duracaoMin }]
-      servicoNome,        // compatibilidade com a versão antiga (serviço único)
-      duracaoMin,
-      precoTotal,
-      funcionariaNome,
-      clienteNome,
-      clientePhone,
-      data,
-      hora,
-    } = body
-
-    // Normaliza a lista de serviços (aceita o formato novo e o antigo)
-    const listaServicos: { nome: string; duracaoMin?: number }[] =
-      Array.isArray(servicos) && servicos.length > 0
-        ? servicos
-        : servicoNome
-          ? [{ nome: servicoNome, duracaoMin }]
-          : []
-
-    const nomesServicos = listaServicos.map(s => s.nome).join(', ')
-    const duracaoTotal  = Number(duracaoMin) ||
-      listaServicos.reduce((acc, s) => acc + (Number(s.duracaoMin) || 0), 0)
-
-    const token = await getToken()
-
-    const [Y, M, D] = (data as string).split('-').map(Number)
-    const [h, m]    = (hora as string).split(':').map(Number)
-
-    // Lista de serviços formatada para a descrição
-    const linhasServicos = listaServicos
-      .map(s => `   • ${s.nome}`)
-      .join('\n')
-
-    const descricao = [
-      `👤 Cliente: ${clienteNome}`,
-      `📱 WhatsApp: ${formatPhone(clientePhone)}`,
-      `💇 Profissional: ${funcionariaNome}`,
-      ``,
-      `${listaServicos.length > 1 ? '✂️ Serviços:' : '✂️ Serviço:'}`,
-      linhasServicos,
-      ``,
-      `⏱️ Duração total: ${formatDuracao(duracaoTotal)}`,
-      ...(precoTotal != null ? [`💰 Total estimado: ${formatBRL(Number(precoTotal))}`] : []),
-    ].join('\n')
-
-    const event = {
-      summary: `${clienteNome} — ${nomesServicos}`,
-      description: descricao,
-      start: { dateTime: localDateTime(Y, M, D, h, m),               timeZone: 'America/Sao_Paulo' },
-      end:   { dateTime: localDateTime(Y, M, D, h, m, duracaoTotal), timeZone: 'America/Sao_Paulo' },
-    }
-
-    const gcRes  = await fetch(
-      `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(calendarId)}/events`,
-      {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify(event),
-      },
+    // ── Criar o evento de um agendamento confirmado ───────────────────────────
+    // "Reserva" o agendamento primeiro: só passa se ele existe, está confirmado
+    // e ainda não tem evento. Chamadas repetidas ou simultâneas param aqui.
+    const reservado = await banco.patch(
+      'id=eq.' + id + '&status=eq.confirmado&gcal_event_id=is.null',
+      { gcal_event_id: PENDENTE },
     )
-    const gcJson = await gcRes.json()
-    if (!gcRes.ok) throw new Error(`Google Calendar: ${JSON.stringify(gcJson)}`)
+    if (reservado.length === 0) return json({ ok: true })
 
-    // Salva o ID do evento no agendamento usando a chave de serviço
-    // (ignora o RLS, que só permite updates de cancelamento pelo cliente).
-    if (agendamentoId && gcJson.id) {
-      const sbUrl = Deno.env.get('SUPABASE_URL')
-      const sbKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
-      if (sbUrl && sbKey) {
-        const upd = await fetch(
-          `${sbUrl}/rest/v1/agendamentos?id=eq.${agendamentoId}`,
-          {
-            method: 'PATCH',
-            headers: {
-              apikey: sbKey,
-              Authorization: `Bearer ${sbKey}`,
-              'Content-Type': 'application/json',
-              Prefer: 'return=minimal',
-            },
-            body: JSON.stringify({ gcal_event_id: gcJson.id }),
-          },
-        )
-        if (!upd.ok) console.error('Falha ao salvar gcal_event_id:', await upd.text())
+    let eventId: string | null = null
+    try {
+      const [ag] = await banco.get(
+        'id=eq.' + id +
+        '&select=data,hora,cliente_nome,cliente_phone,' +
+        'funcionarias(nome),' +
+        'principal:servicos!servico_id(nome,duracao_min,preco),' +
+        'agendamento_servicos(preco_registrado,servicos(nome,duracao_min,preco))',
+      )
+      if (!ag) throw new Error('Agendamento sumiu durante a sincronização')
+
+      const itens: { nome: string; duracao: number; preco: number }[] =
+        (ag.agendamento_servicos ?? [])
+          .filter((j: any) => j.servicos)
+          .map((j: any) => ({
+            nome:    limpar(j.servicos.nome),
+            duracao: Number(j.servicos.duracao_min) || 0,
+            preco:   Number(j.preco_registrado ?? j.servicos.preco) || 0,
+          }))
+      if (itens.length === 0 && ag.principal) {
+        itens.push({
+          nome:    limpar(ag.principal.nome),
+          duracao: Number(ag.principal.duracao_min) || 0,
+          preco:   Number(ag.principal.preco) || 0,
+        })
       }
+
+      const clienteNome  = limpar(ag.cliente_nome, 80)
+      const duracaoTotal = Math.min(Math.max(itens.reduce((a, s) => a + s.duracao, 0), 15), 12 * 60)
+      const precoTotal   = itens.reduce((a, s) => a + s.preco, 0)
+      const [Y, M, D]    = String(ag.data).split('-').map(Number)
+      const [h, m]       = String(ag.hora).split(':').map(Number)
+
+      const descricao = [
+        '👤 Cliente: ' + clienteNome,
+        '📱 WhatsApp: ' + formatPhone(String(ag.cliente_phone ?? '')),
+        '💇 Profissional: ' + limpar(ag.funcionarias?.nome),
+        '',
+        itens.length > 1 ? '✂️ Serviços:' : '✂️ Serviço:',
+        itens.map(s => '   • ' + s.nome).join('\n'),
+        '',
+        '⏱️ Duração total: ' + formatDuracao(duracaoTotal),
+        '💰 Total estimado: ' + formatBRL(precoTotal),
+      ].join('\n')
+
+      const token = await getToken()
+      const gcRes = await fetch(
+        'https://www.googleapis.com/calendar/v3/calendars/' + encodeURIComponent(calendarId) + '/events',
+        {
+          method: 'POST',
+          headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            summary: clienteNome + ' — ' + itens.map(s => s.nome).join(', '),
+            description: descricao,
+            start: { dateTime: localDateTime(Y, M, D, h, m),               timeZone: 'America/Sao_Paulo' },
+            end:   { dateTime: localDateTime(Y, M, D, h, m, duracaoTotal), timeZone: 'America/Sao_Paulo' },
+          }),
+        },
+      )
+      const gcJson = await gcRes.json()
+      if (!gcRes.ok || !gcJson.id) throw new Error('Google Calendar: ' + JSON.stringify(gcJson))
+      eventId = gcJson.id as string
+
+      const [salvo] = await banco.patch('id=eq.' + id, { gcal_event_id: eventId })
+
+      // Cancelaram enquanto o evento era criado: desfaz, para não sobrar evento órfão.
+      if (salvo?.status === 'cancelado') {
+        await apagarEvento(calendarId, eventId)
+        await banco.patch('id=eq.' + id, { gcal_event_id: null })
+      }
+    } catch (err) {
+      // Libera a reserva para uma nova tentativa (se o evento não chegou a existir).
+      if (!eventId) {
+        await banco.patch('id=eq.' + id + '&gcal_event_id=eq.' + PENDENTE, { gcal_event_id: null })
+          .catch(() => {})
+      }
+      throw err
     }
 
-    return new Response(JSON.stringify({ ok: true, eventId: gcJson.id }), {
-      headers: { ...CORS, 'Content-Type': 'application/json' },
-    })
+    return json({ ok: true })
   } catch (err) {
+    // O detalhe fica só no log do servidor; o navegador recebe uma mensagem genérica.
     console.error('google-calendar error:', err)
-    return new Response(JSON.stringify({ error: (err as Error).message }), {
-      status: 500,
-      headers: { ...CORS, 'Content-Type': 'application/json' },
-    })
+    return json({ error: 'Não foi possível sincronizar com a agenda.' }, 500)
   }
 })

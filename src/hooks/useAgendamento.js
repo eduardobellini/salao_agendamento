@@ -134,8 +134,6 @@ export async function criarAgendamento({
   clientePhone,
   data,
   hora,
-  // extra para o Google Calendar
-  funcionariaNome,
 }) {
   const lista = servicos ?? []
   if (lista.length === 0) throw new Error('Selecione ao menos um serviço.')
@@ -153,24 +151,12 @@ export async function criarAgendamento({
 
   if (error) throw new Error(limparErro(error.message))
 
-  // Cria o evento no Google Calendar (não bloqueia o agendamento se falhar)
-  if (funcionariaNome) {
-    supabase.functions
-      .invoke('google-calendar', {
-        body: {
-          agendamentoId: novoId,
-          servicos: lista.map(s => ({ nome: s.nome, duracaoMin: s.duracao_min })),
-          duracaoMin: somaDuracao(lista),
-          precoTotal: lista.reduce((acc, s) => acc + Number(s.preco ?? 0), 0),
-          funcionariaNome,
-          clienteNome,
-          clientePhone,
-          data,
-          hora,
-        },
-      })
-      .catch(err => console.warn('Google Calendar sync falhou:', err))
-  }
+  // Cria o evento no Google Calendar (não bloqueia o agendamento se falhar).
+  // Só o ID é enviado: a função lê nome, serviços e horário direto do banco,
+  // então não adianta alguém chamá-la com dados inventados.
+  supabase.functions
+    .invoke('google-calendar', { body: { agendamentoId: novoId } })
+    .catch(err => console.warn('Google Calendar sync falhou:', err))
 
   return novoId
 }
@@ -212,7 +198,7 @@ export async function cancelarAgendamento(id, phone) {
   if (gcalEventId) {
     supabase.functions
       .invoke('google-calendar', {
-        body: { action: 'delete', gcalEventId },
+        body: { action: 'delete', agendamentoId: id },
       })
       .catch(err => console.warn('Google Calendar delete falhou:', err))
   }
@@ -220,11 +206,38 @@ export async function cancelarAgendamento(id, phone) {
 
 // ─── Área do salão ──────────────────────────────────────────────────────────
 
-/** Confere a senha da agenda no servidor. */
-export async function validarSenhaAgenda(senha) {
+// A senha é enviada UMA vez, no login. O servidor devolve um token de sessão
+// aleatório (válido por 12 h) e é ele que autoriza as demais consultas — por
+// isso os hooks abaixo recebem `senha`, mas o valor é o token.
+
+export const EVENTO_SESSAO_EXPIRADA = 'agenda:sessao-expirada'
+
+/**
+ * Confere a senha no servidor. Devolve o token de sessão, ou null se a senha
+ * estiver errada. Lança erro quando o login está bloqueado por excesso de
+ * tentativas ou quando a senha ainda não foi definida.
+ */
+export async function entrarNaAgenda(senha) {
   const { data, error } = await supabase.rpc('agenda_login', { p_senha: senha })
-  if (error) throw new Error('Não foi possível validar a senha. Tente de novo.')
-  return data === true
+  if (error) {
+    // Mensagens escritas por nós no banco têm código P0001; o resto é falha técnica.
+    if (error.code === 'P0001') throw new Error(limparErro(error.message))
+    throw new Error('Não foi possível validar a senha. Tente de novo.')
+  }
+  return typeof data === 'string' && data ? data : null
+}
+
+/** Encerra a sessão no servidor (o token deixa de valer). */
+export function sairDaAgenda(token) {
+  if (!token) return
+  supabase.rpc('agenda_logout', { p_token: token }).then(() => {}, () => {})
+}
+
+// O servidor responde "Senha incorreta." quando o token venceu ou foi revogado.
+function sessaoExpirou(err) {
+  const expirou = String(err?.message ?? '').includes('Senha incorreta')
+  if (expirou) window.dispatchEvent(new Event(EVENTO_SESSAO_EXPIRADA))
+  return expirou
 }
 
 export function useAgendaDoDia(senha, funcionariaId, data) {
@@ -249,6 +262,7 @@ export function useAgendaDoDia(senha, funcionariaId, data) {
       })
       .then(({ data: rows, error: err }) => {
         if (cancelled) return
+        if (err && sessaoExpirou(err)) return
         if (err) setError('Não foi possível carregar a agenda.')
         else setAgendamentos(rows ?? [])
         setLoading(false)
@@ -302,6 +316,8 @@ export function usePainelDoDia(senha, data, funcionarias = []) {
         setLoading(false)
         return
       }
+
+      if (err && sessaoExpirou(err)) return
 
       // Fallback transparente caso o SQL novo ainda não tenha sido aplicado
       if (isMissingRpcError(err, 'painel_do_dia') && funcionarias.length > 0) {
@@ -375,6 +391,7 @@ export function useFinanceiroMes(senha, ano, mes, enabled = true) {
       .then(({ data: res, error: err }) => {
         if (cancelled) return
         if (err) {
+          if (sessaoExpirou(err)) return
           if (isMissingRpcError(err, 'painel_financeiro_mes')) {
             setNeedsMigration(true)
           } else {
@@ -401,6 +418,7 @@ export async function cancelarAgendamentoSalao(senha, id) {
     p_id: id,
   })
   if (error) {
+    if (sessaoExpirou(error)) throw new Error('Sua sessão expirou. Entre de novo no painel.')
     if (isMissingRpcError(error, 'cancelar_agendamento_salao')) {
       throw new Error('Execute a nova migração SQL no Supabase para liberar horários pelo painel.')
     }
@@ -410,7 +428,7 @@ export async function cancelarAgendamentoSalao(senha, id) {
   if (gcalEventId) {
     supabase.functions
       .invoke('google-calendar', {
-        body: { action: 'delete', gcalEventId },
+        body: { action: 'delete', agendamentoId: id },
       })
       .catch(err => console.warn('Google Calendar delete falhou:', err))
   }

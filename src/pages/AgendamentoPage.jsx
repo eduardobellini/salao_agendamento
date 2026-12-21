@@ -113,7 +113,6 @@ export default function AgendamentoPage({ active = true }) {
         clientePhone: phone,
         data,
         hora,
-        funcionariaNome: funcionaria.nome,
       })
       setSuccess(true)
     } catch (e) {

@@ -21,7 +21,11 @@ Stack: **React 18 + Vite + Tailwind CSS + Supabase**.
 4. **Execute também os arquivos de `supabase/migrations/`, em ordem de data.**  
    Eles criam as funções de segurança (RPC) que o app usa. Sem elas o app não funciona.
 
-> A senha inicial da agenda é `agenda123`. Troque já (ver seção 8).
+5. **Defina a senha do painel** (não existe senha padrão — o painel fica fechado até você fazer isto):
+
+   ```sql
+   select definir_senha_agenda('uma-senha-com-10-ou-mais-caracteres');
+   ```
 
 ---
 
@@ -138,11 +142,17 @@ Qualquer slot não listado aqui não será oferecido para agendamento.
 No **SQL Editor** do Supabase:
 
 ```sql
-select definir_senha_agenda('sua-nova-senha');
+select definir_senha_agenda('uma-senha-com-10-ou-mais-caracteres');
 ```
 
 A senha é guardada com hash (bcrypt) e conferida no servidor — ela nunca
 aparece no código do site. Não requer novo deploy.
+
+- Mínimo de 10 caracteres.
+- Trocar a senha encerra na hora todas as sessões abertas do painel (use isso
+  quando alguém da equipe sair do salão).
+- Depois de 10 senhas erradas em 15 minutos, novos logins ficam bloqueados por
+  15 minutos. Quem já estava logado continua trabalhando. Trocar a senha zera o bloqueio.
 
 ---
 
@@ -203,10 +213,19 @@ está pedindo.
 | `horarios_ocupados()` | Devolve só os horários indisponíveis — nenhum nome ou telefone sai do banco |
 | `meus_agendamentos()` | Exige o telefone do cliente |
 | `cancelar_agendamento()` | Só cancela se o telefone bater com o do agendamento |
-| `agenda_do_dia()` / `painel_do_dia()` | Exigem a senha do salão, conferida no servidor (bcrypt) |
-| `painel_financeiro_mes()` | Consolida faturamento mensal, clientes ativas e recorrentes no servidor (exige senha) |
-| `cancelar_agendamento_salao()` | Permite à equipe liberar um horário pelo painel mediante senha |
-| `criar_agendamento()` | Valida nome, telefone, data e conflito de horário no servidor, em uma transação só |
+| `cancelar_agendamento()` (regra extra) | A cliente não cancela atendimento que já passou (preserva o histórico financeiro) |
+| `agenda_login()` | Confere a senha (bcrypt) e devolve um token de sessão aleatório, válido por 12 h. Bloqueia após 10 erros em 15 min |
+| `agenda_do_dia()` / `painel_do_dia()` / `painel_financeiro_mes()` / `cancelar_agendamento_salao()` | Exigem o token de sessão. No banco fica só o hash (SHA-256) do token |
+| `criar_agendamento()` | Valida nome, telefone e data; aceita só horas cheias; checa sobreposição pela duração; limita a 5 horários futuros por telefone, 20 reservas a cada 10 min e 150 por dia |
+| Função `google-calendar` | É pública, então só aceita o ID do agendamento: lê os dados do banco, cria evento apenas para agendamento confirmado sem evento e apaga apenas o de agendamento cancelado |
+| Privilégios de tabela | `anon` só tem `SELECT` no catálogo ativo (`funcionarias`, `servicos`); nenhuma permissão nas demais tabelas |
+| Cabeçalhos HTTP | `vercel.json` define CSP, `X-Frame-Options`, HSTS e afins |
 | Lock por profissional/dia | `pg_advisory_xact_lock` impede que dois pedidos simultâneos gerem atendimentos sobrepostos |
 | Índice único parcial | Dois agendamentos confirmados no mesmo slot são impossíveis; cancelar libera o horário |
 | Chaves via `.env` | Nunca commitadas |
+
+**Limites conhecidos**
+
+- O telefone é a única identificação da cliente: quem souber o número consegue ver e cancelar os próximos horários dela. Para fechar isso é preciso um código de confirmação (ex.: enviado por WhatsApp).
+- A equipe compartilha uma única senha; não há registro de quem fez o quê.
+- Os limites de volume em `criar_agendamento()` freiam abuso, mas não substituem um CAPTCHA.

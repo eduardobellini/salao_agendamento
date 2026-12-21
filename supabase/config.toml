@@ -1,7 +1,8 @@
 project_id = "salao_agendamento"
 
-# A função usa a própria conta de serviço do Google para autenticar e é chamada
-# pelo app com a chave publicável (que não é um JWT). Por isso a verificação de
-# JWT do gateway precisa ficar desligada, senão a chamada do navegador é bloqueada.
+# A função é chamada pelo app com a chave publicável (que não é um JWT), então a
+# verificação de JWT do gateway fica desligada. Isso a torna PÚBLICA: por isso
+# ela só aceita o ID de um agendamento e confere tudo no banco antes de agir
+# (ver o bloco "Segurança" em functions/google-calendar/index.ts).
 [functions.google-calendar]
 verify_jwt = false
