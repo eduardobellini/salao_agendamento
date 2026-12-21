@@ -55,10 +55,17 @@ create unique index if not exists agendamentos_slot_unico
   on agendamentos (funcionaria_id, data, hora)
   where status = 'confirmado';
 
+create index if not exists agendamentos_data_status_idx
+  on agendamentos (data, status);
+
+create index if not exists agendamentos_phone_status_idx
+  on agendamentos (cliente_phone, status);
+
 -- Serviços de cada agendamento (vários por agendamento)
 create table if not exists agendamento_servicos (
-  agendamento_id uuid not null references agendamentos (id) on delete cascade,
-  servico_id     uuid not null references servicos (id),
+  agendamento_id   uuid not null references agendamentos (id) on delete cascade,
+  servico_id       uuid not null references servicos (id),
+  preco_registrado numeric(10, 2),
   primary key (agendamento_id, servico_id)
 );
 

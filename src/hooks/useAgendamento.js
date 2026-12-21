@@ -26,6 +26,15 @@ export function somaDuracao(servicos) {
   return (servicos ?? []).reduce((acc, s) => acc + (s.duracao_min ?? 0), 0)
 }
 
+export function somaPreco(servicos) {
+  return (servicos ?? []).reduce((acc, s) => acc + Number(s.preco ?? 0), 0)
+}
+
+export function getValorDoAgendamento(ag) {
+  if (ag?.valor_total != null) return Number(ag.valor_total)
+  return somaPreco(getServicosDoAgendamento(ag))
+}
+
 export function useServicos() {
   const [servicos, setServicos] = useState([])
   const [loading, setLoading] = useState(true)
@@ -250,6 +259,161 @@ export function useAgendaDoDia(senha, funcionariaId, data) {
   const refetch = useCallback(() => setTick(t => t + 1), [])
 
   return { agendamentos, loading, error, refetch }
+}
+
+function isMissingRpcError(err, fnName) {
+  if (!err) return false
+  const msg = String(err.message ?? '')
+  return err.code === 'PGRST202' || msg.includes(fnName)
+}
+
+/**
+ * Visão consolidada do dia (todas as profissionais + ganhos).
+ * Se a migração nova ainda não tiver sido rodada no banco, faz fallback
+ * automático consultando `agenda_do_dia` de cada profissional ativa.
+ */
+export function usePainelDoDia(senha, data, funcionarias = []) {
+  const [agendamentos, setAgendamentos] = useState([])
+  const [canceladosDia, setCanceladosDia] = useState(0)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState(null)
+  const [tick, setTick] = useState(0)
+
+  useEffect(() => {
+    if (!senha || !data) {
+      setAgendamentos([])
+      setCanceladosDia(0)
+      return
+    }
+    let cancelled = false
+    setLoading(true)
+    setError(null)
+
+    async function carregar() {
+      const { data: res, error: err } = await supabase.rpc('painel_do_dia', {
+        p_senha: senha,
+        p_data: data,
+      })
+
+      if (!err && res) {
+        if (cancelled) return
+        setAgendamentos(res.agendamentos ?? [])
+        setCanceladosDia(Number(res.cancelados_dia ?? 0))
+        setLoading(false)
+        return
+      }
+
+      // Fallback transparente caso o SQL novo ainda não tenha sido aplicado
+      if (isMissingRpcError(err, 'painel_do_dia') && funcionarias.length > 0) {
+        const respostas = await Promise.all(
+          funcionarias.map(f =>
+            supabase.rpc('agenda_do_dia', {
+              p_senha: senha,
+              p_funcionaria_id: f.id,
+              p_data: data,
+            })
+          )
+        )
+        if (cancelled) return
+        const falha = respostas.find(r => r.error)
+        if (falha?.error) {
+          setError('Não foi possível carregar os agendamentos do dia.')
+        } else {
+          const todos = respostas
+            .flatMap((r, idx) =>
+              (r.data ?? []).map(ag => ({
+                ...ag,
+                funcionaria_id: ag.funcionaria_id ?? funcionarias[idx]?.id,
+              }))
+            )
+            .sort((a, b) => String(a.hora ?? '').localeCompare(String(b.hora ?? '')))
+          setAgendamentos(todos)
+          setCanceladosDia(0)
+        }
+        setLoading(false)
+        return
+      }
+
+      if (!cancelled) {
+        if (!isMissingRpcError(err, 'painel_do_dia')) {
+          setError('Não foi possível carregar os agendamentos do dia.')
+        }
+        setLoading(false)
+      }
+    }
+
+    carregar()
+    return () => { cancelled = true }
+  }, [senha, data, funcionarias, tick])
+
+  const refetch = useCallback(() => setTick(t => t + 1), [])
+
+  return { agendamentos, canceladosDia, loading, error, refetch }
+}
+
+/** Dashboard financeiro e métricas de clientes do mês escolhido. */
+export function useFinanceiroMes(senha, ano, mes, enabled = true) {
+  const [dados, setDados] = useState(null)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState(null)
+  const [needsMigration, setNeedsMigration] = useState(false)
+  const [tick, setTick] = useState(0)
+
+  useEffect(() => {
+    if (!senha || !ano || !mes || !enabled) return
+    let cancelled = false
+    setLoading(true)
+    setError(null)
+    setNeedsMigration(false)
+
+    supabase
+      .rpc('painel_financeiro_mes', {
+        p_senha: senha,
+        p_ano: ano,
+        p_mes: mes,
+      })
+      .then(({ data: res, error: err }) => {
+        if (cancelled) return
+        if (err) {
+          if (isMissingRpcError(err, 'painel_financeiro_mes')) {
+            setNeedsMigration(true)
+          } else {
+            setError('Não foi possível carregar o resumo financeiro deste mês.')
+          }
+        } else {
+          setDados(res)
+        }
+        setLoading(false)
+      })
+
+    return () => { cancelled = true }
+  }, [senha, ano, mes, enabled, tick])
+
+  const refetch = useCallback(() => setTick(t => t + 1), [])
+
+  return { dados, loading, error, needsMigration, refetch }
+}
+
+/** Desmarca um horário diretamente pela área do salão. */
+export async function cancelarAgendamentoSalao(senha, id) {
+  const { data: gcalEventId, error } = await supabase.rpc('cancelar_agendamento_salao', {
+    p_senha: senha,
+    p_id: id,
+  })
+  if (error) {
+    if (isMissingRpcError(error, 'cancelar_agendamento_salao')) {
+      throw new Error('Execute a nova migração SQL no Supabase para liberar horários pelo painel.')
+    }
+    throw new Error(limparErro(error.message))
+  }
+
+  if (gcalEventId) {
+    supabase.functions
+      .invoke('google-calendar', {
+        body: { action: 'delete', gcalEventId },
+      })
+      .catch(err => console.warn('Google Calendar delete falhou:', err))
+  }
 }
 
 // Mensagens do Postgres chegam como "...: mensagem" — mostramos só a parte útil.

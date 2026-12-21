@@ -55,7 +55,9 @@ Acesse `http://localhost:5173`.
 
 - **Agendar** — fluxo de agendamento para clientes (5 etapas).
 - **Meus horários** — cliente consulta e cancela pelo WhatsApp.
-- **Agenda** — visão das profissionais, protegida por senha.
+- **Gestão (`#gestao`)** — painel simples para a gestora e profissionais, protegido por senha:
+  - **Ganhos do Dia**: soma total prevista de todas as clientes marcadas no dia (independente da profissional ou serviço), divisão de quanto cada profissional fará no dia, lista completa de atendimentos e grade de horários livres.
+  - **Financeiro do Mês**: total do mês (separado entre já atendido e ainda agendado), comparação com o mês anterior, total de agendamentos, clientes no mês, clientes ativas (últimos 60 dias), clientes recorrentes (fiéis), gráfico diário interativo, ranking por profissional, serviços que mais saíram e atalho de WhatsApp para clientes frequentes.
 
 ---
 
@@ -168,13 +170,17 @@ src/
 ├── hooks/
 │   └── useAgendamento.js  — chamadas às RPCs + hooks de dados
 ├── components/
-│   ├── shared/UI.jsx      — StepIndicator, BtnPrimary, ErrorBox, Modal…
-│   ├── cliente/Steps.jsx  — StepServico, StepFuncionaria, StepDataHora, StepDados
-│   └── cliente/Resumo.jsx — resumo com edição e checkboxes de termos
+│   ├── shared/UI.jsx          — StepIndicator, BtnPrimary, ErrorBox, Modal…
+│   ├── cliente/Steps.jsx      — StepServico, StepFuncionaria, StepDataHora, StepDados
+│   ├── cliente/Resumo.jsx     — resumo com edição e checkboxes de termos
+│   └── salao/
+│       ├── VisaoDia.jsx       — ganhos totais do dia, filtro por equipe e agenda
+│       ├── FinanceiroMes.jsx  — dashboard financeiro mensal e métricas de clientes
+│       └── format.js          — formatação de moeda (BRL), datas e WhatsApp
 ├── pages/
-│   ├── AgendamentoPage.jsx    — fluxo de 5 etapas
+│   ├── AgendamentoPage.jsx      — fluxo de 5 etapas
 │   ├── MeusAgendamentosPage.jsx — consulta/cancelamento pelo WhatsApp
-│   └── AgendaPage.jsx          — agenda do salão, protegida por senha
+│   └── AgendaPage.jsx           — Painel do Salão (Ganhos do Dia + Financeiro), protegido por senha
 ├── App.jsx
 └── main.jsx
 supabase/
@@ -197,7 +203,9 @@ está pedindo.
 | `horarios_ocupados()` | Devolve só os horários indisponíveis — nenhum nome ou telefone sai do banco |
 | `meus_agendamentos()` | Exige o telefone do cliente |
 | `cancelar_agendamento()` | Só cancela se o telefone bater com o do agendamento |
-| `agenda_do_dia()` | Exige a senha do salão, conferida no servidor (bcrypt) |
+| `agenda_do_dia()` / `painel_do_dia()` | Exigem a senha do salão, conferida no servidor (bcrypt) |
+| `painel_financeiro_mes()` | Consolida faturamento mensal, clientes ativas e recorrentes no servidor (exige senha) |
+| `cancelar_agendamento_salao()` | Permite à equipe liberar um horário pelo painel mediante senha |
 | `criar_agendamento()` | Valida nome, telefone, data e conflito de horário no servidor, em uma transação só |
 | Lock por profissional/dia | `pg_advisory_xact_lock` impede que dois pedidos simultâneos gerem atendimentos sobrepostos |
 | Índice único parcial | Dois agendamentos confirmados no mesmo slot são impossíveis; cancelar libera o horário |

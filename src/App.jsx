@@ -1,14 +1,47 @@
-import { useState } from 'react'
+import { useState, useEffect, lazy, Suspense } from 'react'
 import AgendamentoPage from './pages/AgendamentoPage'
 import MeusAgendamentosPage from './pages/MeusAgendamentosPage'
+import { Spinner } from './components/shared/UI'
+
+const AgendaPage = lazy(() => import('./pages/AgendaPage'))
 
 const TABS = [
   { id: 'agendamento',       label: 'Agendar',       icon: 'calendar-plus'  },
   { id: 'meus-agendamentos', label: 'Meus horários', icon: 'calendar-user'  },
+  { id: 'painel',            label: 'Gestão',        icon: 'building-store' },
 ]
 
+function viewFromHash() {
+  const h = window.location.hash.replace(/^#\/?/, '').toLowerCase()
+  if (['painel', 'gestao', 'salao', 'agenda', 'financeiro'].includes(h)) return 'painel'
+  if (['meus-agendamentos', 'horarios'].includes(h)) return 'meus-agendamentos'
+  return 'agendamento'
+}
+
 export default function App() {
-  const [view, setView] = useState('agendamento')
+  const [view, setView] = useState(() => viewFromHash())
+  const [painelMontado, setPainelMontado] = useState(() => viewFromHash() === 'painel')
+
+  useEffect(() => {
+    const onHash = () => {
+      const next = viewFromHash()
+      setView(next)
+      if (next === 'painel') setPainelMontado(true)
+    }
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [])
+
+  function selectView(nextView) {
+    setView(nextView)
+    if (nextView === 'painel') setPainelMontado(true)
+    const targetHash = nextView === 'painel' ? '#gestao' : ''
+    if (targetHash) {
+      window.history.replaceState(null, '', targetHash)
+    } else if (window.location.hash) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search)
+    }
+  }
 
   return (
     <div className="min-h-dvh font-sans">
@@ -25,8 +58,8 @@ export default function App() {
         aria-label="Principal"
         className="sticky top-0 z-nav bg-gray-50/75 backdrop-blur-xl border-b border-gray-200/60"
       >
-        <div className="max-w-lg mx-auto px-4 h-14 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
+        <div className="max-w-2xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 shrink-0">
             <div className="w-8 h-8 bg-brand-500 rounded-[10px] flex items-center justify-center shadow-brand">
               <i className="ti ti-scissors text-white text-[15px]" aria-hidden="true" />
             </div>
@@ -42,10 +75,10 @@ export default function App() {
               return (
                 <button
                   key={t.id}
-                  onClick={() => setView(t.id)}
+                  onClick={() => selectView(t.id)}
                   aria-current={active ? 'page' : undefined}
                   className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium
-                    transition-all duration-200 active:scale-[0.97]
+                    transition-all duration-200 active:scale-[0.97] whitespace-nowrap
                     ${active
                       ? 'bg-white text-gray-900 shadow-sm'
                       : 'text-gray-500 hover:text-gray-800'}`}
@@ -68,6 +101,19 @@ export default function App() {
         <div style={{ display: view === 'meus-agendamentos' ? 'block' : 'none' }}>
           <MeusAgendamentosPage />
         </div>
+        {painelMontado && (
+          <div style={{ display: view === 'painel' ? 'block' : 'none' }}>
+            <Suspense
+              fallback={
+                <div className="min-h-[calc(100dvh-57px)] flex items-center justify-center">
+                  <Spinner size="md" />
+                </div>
+              }
+            >
+              <AgendaPage active={view === 'painel'} />
+            </Suspense>
+          </div>
+        )}
       </main>
 
       {/* ── Navegação inferior (somente mobile) ── */}
@@ -76,13 +122,13 @@ export default function App() {
         className="sm:hidden fixed bottom-0 inset-x-0 z-nav bg-white/85 backdrop-blur-xl
           border-t border-gray-200/60 pb-safe"
       >
-        <div className="grid grid-cols-2 max-w-lg mx-auto">
+        <div className="grid grid-cols-3 max-w-lg mx-auto">
           {TABS.map(t => {
             const active = view === t.id
             return (
               <button
                 key={t.id}
-                onClick={() => setView(t.id)}
+                onClick={() => selectView(t.id)}
                 aria-current={active ? 'page' : undefined}
                 className={`relative flex flex-col items-center justify-center gap-1 py-2.5
                   transition-colors active:bg-gray-50
