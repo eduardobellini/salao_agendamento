@@ -9,6 +9,7 @@ import {
   ErrorBox,
   PageTitle,
   Carregando,
+  useCarregandoMinimo,
 } from '../shared/UI'
 
 // ─── Utilitários ────────────────────────────────────────────────────────────
@@ -59,7 +60,8 @@ function StepActions({ onNext, onBack, disabled, editMode }) {
 // ─── Step 1: Serviço ────────────────────────────────────────────────────────
 
 export function StepServico({ selected, onToggle, onNext, editMode, onCancelEdit }) {
-  const { servicos, loading, error } = useServicos()
+  const { servicos, loading: buscando, error } = useServicos()
+  const loading = useCarregandoMinimo(buscando)
 
   const selecionados = selected ?? []
   const isSel = id => selecionados.some(s => s.id === id)
@@ -161,7 +163,8 @@ export function StepFuncionaria({
   editMode,
   onCancelEdit,
 }) {
-  const { funcionarias, loading, error } = useFuncionarias()
+  const { funcionarias, loading: buscando, error } = useFuncionarias()
+  const loading = useCarregandoMinimo(buscando)
 
   return (
     <div>

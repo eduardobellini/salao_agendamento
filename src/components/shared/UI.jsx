@@ -1,4 +1,28 @@
-import { useEffect, useId } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
+
+// Mantém o "carregando" visível por um tempo mínimo, para o indicador não
+// piscar e sumir quando a resposta chega rápido demais.
+export function useCarregandoMinimo(loading, ms = 900) {
+  const [segurando, setSegurando] = useState(loading)
+  const inicio = useRef(0)
+
+  useEffect(() => {
+    if (loading) {
+      inicio.current = Date.now()
+      setSegurando(true)
+      return
+    }
+    const resto = ms - (Date.now() - inicio.current)
+    if (resto <= 0) {
+      setSegurando(false)
+      return
+    }
+    const t = setTimeout(() => setSegurando(false), resto)
+    return () => clearTimeout(t)
+  }, [loading, ms])
+
+  return loading || segurando
+}
 
 export function StepIndicator({ current, total, labels = [] }) {
   return (

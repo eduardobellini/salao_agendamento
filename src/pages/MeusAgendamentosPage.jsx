@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { useAgendamentosCliente, cancelarAgendamento, getServicosDoAgendamento } from '../hooks/useAgendamento'
 import { DAYS, MONTHS, COR_MAP } from '../lib/constants'
-import { Spinner, ErrorBox, PageTitle, Carregando } from '../components/shared/UI'
+import { Spinner, ErrorBox, PageTitle, Carregando, useCarregandoMinimo } from '../components/shared/UI'
 
 function formatPhone(raw) {
   const digits = raw.replace(/\D/g, '').slice(0, 11)
@@ -26,7 +26,8 @@ export default function MeusAgendamentosPage() {
   const [cancelError, setCancelError] = useState(null)
 
   const digits = phoneInput.replace(/\D/g, '')
-  const { agendamentos, loading, error: loadError, refetch } = useAgendamentosCliente(searchPhone)
+  const { agendamentos, loading: buscando, error: loadError, refetch } = useAgendamentosCliente(searchPhone)
+  const loading = useCarregandoMinimo(buscando)
 
   function handleSearch(e) {
     e.preventDefault()
