@@ -46,7 +46,7 @@ function AgendamentoDetalheModal({ ag, senha, onClose, onCanceled }) {
   const dt = parseISODate(ag.data)
 
   const msgText =
-    `Olá ${ag.cliente_nome}! Confirmando seu horário no Mediterrâneo Cabelo:\n` +
+    `Olá ${ag.cliente_nome}! Confirmando seu horário no Mediterrâneo Studio de Beleza:\n` +
     `${servicosAg.length > 1 ? 'Serviços' : 'Serviço'}: ${nomesServicos}\n` +
     `Profissional: ${ag.funcionarias?.nome}\n` +
     `Data: ${formatDateLong(dt)} às ${ag.hora?.slice(0, 5)}\n` +
@@ -95,7 +95,7 @@ function AgendamentoDetalheModal({ ag, senha, onClose, onCanceled }) {
             <p className="text-xs font-medium text-brand-700">Valor do atendimento</p>
             <p className="text-xs text-gray-500 mt-0.5">{duracaoTotal} minutos previstos</p>
           </div>
-          <p className="font-display text-2xl font-medium text-gray-900 tabular-nums">
+          <p className="font-sans text-2xl font-semibold text-gray-900 tabular-nums">
             {formatBRL(valorTotal)}
           </p>
         </div>
@@ -288,7 +288,7 @@ function ListaClientesDia({ agendamentos, isToday, mostrarProfissional, onSelect
         <div className="w-12 h-12 bg-gray-100 rounded-2xl flex items-center justify-center mx-auto mb-3">
           <i className="ti ti-calendar-off text-xl text-gray-500" aria-hidden="true" />
         </div>
-        <p className="font-display text-lg font-medium text-gray-900 mb-1">
+        <p className="font-display text-lg font-normal text-gray-900 mb-1">
           Nenhuma cliente marcada neste dia
         </p>
         <p className="text-sm text-gray-500 max-w-[34ch] mx-auto">
@@ -375,7 +375,7 @@ function ListaClientesDia({ agendamentos, isToday, mostrarProfissional, onSelect
 
             {/* Valor */}
             <div className="text-right shrink-0">
-              <p className="font-display text-lg font-medium text-brand-700 tabular-nums leading-tight">
+              <p className="font-sans text-lg font-semibold text-brand-700 tabular-nums leading-tight">
                 {formatBRL(valor)}
               </p>
               <span className="text-[11px] text-gray-400 inline-flex items-center gap-0.5 mt-0.5">
@@ -392,7 +392,7 @@ function ListaClientesDia({ agendamentos, isToday, mostrarProfissional, onSelect
         <span className="text-sm font-medium text-brand-800">
           Soma {agendamentos.length === 1 ? 'deste atendimento' : `dos ${agendamentos.length} atendimentos`}
         </span>
-        <span className="font-display text-xl font-medium text-brand-800 tabular-nums">
+        <span className="font-sans text-xl font-semibold text-brand-800 tabular-nums">
           {formatBRL(somaTotal)}
         </span>
       </div>
@@ -535,7 +535,7 @@ export function VisaoDia({
           </button>
 
           <div className="text-center min-w-0 flex-1">
-            <p className="font-display text-lg font-medium text-gray-900 truncate">
+            <p className="font-display text-lg font-normal text-gray-900 truncate">
               {tituloData}
             </p>
           </div>
@@ -596,13 +596,13 @@ export function VisaoDia({
 
       {/* ── Grande Cartão de Ganhos do Dia ── */}
       {loadingDia ? (
-        <Skeleton className="h-44 rounded-[28px]" />
+        <Skeleton className="h-44 rounded-3xl" />
       ) : (
-        <div className="bg-gradient-to-br from-brand-600 to-brand-800 text-white rounded-[28px] p-6 shadow-float">
+        <div className="bg-gradient-to-br from-brand-600 to-brand-800 text-white rounded-3xl p-6 shadow-float">
           <div className="flex items-start justify-between gap-3">
             <div>
               <p className="text-brand-100 text-sm font-medium">{rotuloGanho}</p>
-              <p className="font-display text-4xl sm:text-[2.75rem] leading-none font-medium tracking-tight tabular-nums mt-2">
+              <p className="font-sans text-4xl sm:text-[2.75rem] leading-none font-semibold tracking-tight tabular-nums mt-2">
                 {formatBRL(totalExibido)}
               </p>
             </div>

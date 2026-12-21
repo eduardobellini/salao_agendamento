@@ -200,8 +200,8 @@ export function StepFuncionaria({
                   />
                 )}
                 <div
-                  className={`w-14 h-14 rounded-[18px] flex items-center justify-center
-                    font-display text-xl font-medium mx-auto mb-3 transition-colors duration-200
+                  className={`w-14 h-14 rounded-2xl flex items-center justify-center
+                    font-display text-xl font-normal mx-auto mb-3 transition-colors duration-200
                     ${sel ? 'bg-brand-500 text-white' : `${cor.bg} ${cor.text}`}`}
                 >
                   {f.initials}
@@ -275,7 +275,7 @@ export function StepDataHora({
 
       {/* Navegação de mês */}
       <div className="flex items-center justify-between mb-3">
-        <h2 className="font-display text-lg font-medium tracking-tight text-gray-900" aria-live="polite">
+        <h2 className="font-display text-lg font-normal tracking-tight text-gray-900" aria-live="polite">
           {MONTHS[calMonth]} <span className="text-gray-400 tabular-nums">{calYear}</span>
         </h2>
         <div className="flex gap-1">

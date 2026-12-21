@@ -35,7 +35,7 @@ export function StepIndicator({ current, total, labels = [] }) {
 export function PageTitle({ title, subtitle }) {
   return (
     <header className="mb-6">
-      <h1 className="font-display text-[1.75rem] leading-[1.15] font-medium tracking-tight text-gray-900">
+      <h1 className="font-display text-[1.75rem] leading-[1.15] font-normal tracking-tight text-gray-900">
         {title}
       </h1>
       {subtitle && <p className="text-gray-500 text-[15px] mt-1.5 max-w-[42ch]">{subtitle}</p>}
@@ -187,14 +187,14 @@ export function Modal({ open, onClose, title, children }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="bg-white rounded-t-[28px] sm:rounded-[28px] w-full max-w-lg max-h-[88dvh]
+        className="bg-white rounded-t-3xl sm:rounded-3xl w-full max-w-lg max-h-[88dvh]
           overflow-y-auto p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-float
           animate-slideup sm:animate-pop"
         onClick={e => e.stopPropagation()}
       >
         <div className="sm:hidden w-10 h-1 rounded-full bg-gray-200 mx-auto -mt-2 mb-4" aria-hidden="true" />
         <div className="flex items-center justify-between gap-4 mb-5">
-          <h3 id={titleId} className="font-display font-medium text-gray-900 text-xl tracking-tight">
+          <h3 id={titleId} className="font-display font-normal text-gray-900 text-xl tracking-tight">
             {title}
           </h3>
           <button

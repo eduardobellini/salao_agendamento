@@ -135,7 +135,7 @@ export function Resumo({
       <div className="flex items-start justify-between gap-3 bg-brand-50 rounded-2xl px-4 py-4 mb-5">
         <div>
           <p className="text-xs font-medium text-brand-700 mb-1">Data e horário</p>
-          <p className="font-display text-xl font-medium tracking-tight text-gray-900 leading-tight">
+          <p className="font-display text-xl font-normal tracking-tight text-gray-900 leading-tight">
             {formatDate(data)}
           </p>
           <p className="text-sm text-gray-600 mt-0.5 tabular-nums">
@@ -169,7 +169,7 @@ export function Resumo({
           onEdit={() => onEdit(2)}
           avatar={
             <div
-              className={`w-9 h-9 rounded-xl flex items-center justify-center font-display text-sm font-medium shrink-0
+              className={`w-9 h-9 rounded-xl flex items-center justify-center font-display text-sm font-normal shrink-0
                 ${cor.bg} ${cor.text}`}
             >
               {funcionaria?.initials}
@@ -182,7 +182,7 @@ export function Resumo({
 
         <div className="flex items-baseline justify-between px-4 py-3.5 bg-gray-50">
           <p className="text-sm text-gray-600 font-medium">Total estimado</p>
-          <p className="font-display text-2xl font-medium tracking-tight text-gray-900 tabular-nums">
+          <p className="font-sans text-2xl font-semibold tracking-tight text-gray-900 tabular-nums">
             {formatPrice(total)}
           </p>
         </div>

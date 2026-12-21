@@ -57,7 +57,7 @@ export default function MeusAgendamentosPage() {
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.3, ease: [0.2, 0.8, 0.2, 1] }}
-          className="bg-white/90 backdrop-blur-md rounded-[28px] ring-1 ring-gray-900/5 p-5 pt-6 sm:p-8 shadow-soft mb-6"
+          className="bg-white/90 backdrop-blur-md rounded-3xl ring-1 ring-gray-900/5 p-5 pt-6 sm:p-8 shadow-soft mb-6"
         >
           <PageTitle
             title="Meus horários"
@@ -99,15 +99,15 @@ export default function MeusAgendamentosPage() {
 
         <div aria-live="polite">
           {/* Loading */}
-          {loading && <SkeletonList count={2} className="flex flex-col gap-3" itemClassName="h-[156px] rounded-[24px]" />}
+          {loading && <SkeletonList count={2} className="flex flex-col gap-3" itemClassName="h-[156px] rounded-3xl" />}
 
           {/* Nenhum resultado */}
           {!loading && !loadError && searchPhone && agendamentos.length === 0 && (
-            <div className="rounded-[24px] border-2 border-dashed border-gray-200 px-6 py-10 text-center">
+            <div className="rounded-3xl border-2 border-dashed border-gray-200 px-6 py-10 text-center">
               <div className="w-12 h-12 bg-gray-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
                 <i className="ti ti-calendar-off text-xl text-gray-500" aria-hidden="true" />
               </div>
-              <p className="font-display text-lg font-medium text-gray-900 mb-1">Nenhum horário marcado</p>
+              <p className="font-display text-lg font-normal text-gray-900 mb-1">Nenhum horário marcado</p>
               <p className="text-sm text-gray-500 max-w-[32ch] mx-auto">
                 Não há agendamentos futuros para este número. Confira se o DDD está certo.
               </p>
@@ -138,13 +138,13 @@ export default function MeusAgendamentosPage() {
                       hidden: { opacity: 0, y: 12 },
                       visible: { opacity: 1, y: 0 },
                     }}
-                    className="bg-white rounded-[24px] ring-1 ring-gray-900/5 p-4 shadow-soft"
+                    className="bg-white rounded-3xl ring-1 ring-gray-900/5 p-4 shadow-soft"
                   >
                     <div className="flex items-stretch gap-4">
                       {/* Bloco de data */}
                       <div className="w-16 shrink-0 rounded-2xl bg-brand-50 flex flex-col items-center justify-center py-2.5">
                         <span className="text-[11px] font-medium text-brand-700">{DAYS[dt.getDay()]}</span>
-                        <span className="font-display text-2xl font-medium leading-none text-gray-900 tabular-nums my-0.5">
+                        <span className="font-sans text-2xl font-semibold leading-none text-gray-900 tabular-nums my-0.5">
                           {dt.getDate()}
                         </span>
                         <span className="text-[11px] text-gray-500">{MONTHS[dt.getMonth()].slice(0, 3)}</span>

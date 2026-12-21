@@ -16,10 +16,7 @@
 
     color: theme('colors.gray.900');
     background-color: theme('colors.gray.50');
-    background-image:
-      radial-gradient(ellipse 80% 50% at 10% -10%, rgba(47, 122, 99, 0.09), transparent 60%),
-      radial-gradient(ellipse 60% 40% at 110% 110%, rgba(196, 150, 100, 0.10), transparent 60%);
-    background-attachment: fixed;
+    line-height: 1.55;
   }
 
   /* Grão sutil por trás de todo o conteúdo — tira o aspecto chapado do fundo */
@@ -37,6 +34,16 @@
     text-wrap: balance;
   }
 
+  /* Títulos em serifa fina e apertada, como no site do Studio */
+  .font-display {
+    letter-spacing: -0.03em;
+  }
+
+  /* Títulos em serifa fina e apertada, como no site do Studio */
+  .font-display {
+    letter-spacing: -0.03em;
+  }
+
   p {
     text-wrap: pretty;
   }
@@ -48,9 +55,9 @@
 
   /* Anel de foco visível para navegação por teclado */
   :focus-visible {
-    outline: 2px solid theme('colors.brand.500');
-    outline-offset: 2px;
-    border-radius: 0.75rem;
+    outline: 3px solid #b62d3a;
+    outline-offset: 3px;
+    border-radius: 4px;
   }
 
   input,

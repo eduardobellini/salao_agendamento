@@ -1,4 +1,4 @@
-# Mediterrâneo Cabelo — Agendamento Online
+# Mediterrâneo Studio de Beleza — Agendamento Online
 
 Sistema completo de agendamento online para salão de beleza.  
 Stack: **React 18 + Vite + Tailwind CSS + Supabase**.

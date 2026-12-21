@@ -43,11 +43,11 @@ function PasswordScreen({ onAuth }) {
 
   return (
     <div className="min-h-[calc(100dvh-57px)] flex items-center justify-center p-6">
-      <div className="bg-white rounded-[28px] ring-1 ring-gray-900/5 p-7 sm:p-8 max-w-sm w-full shadow-soft">
+      <div className="bg-white rounded-3xl ring-1 ring-gray-900/5 p-7 sm:p-8 max-w-sm w-full shadow-soft">
         <div className="w-14 h-14 bg-brand-50 rounded-2xl flex items-center justify-center mx-auto mb-5">
           <i className="ti ti-building-store text-brand-600 text-2xl" aria-hidden="true" />
         </div>
-        <h1 className="font-display text-2xl font-medium tracking-tight text-gray-900 text-center mb-1.5">
+        <h1 className="font-display text-2xl font-normal tracking-tight text-gray-900 text-center mb-1.5">
           Painel do Salão
         </h1>
         <p className="text-gray-500 text-sm text-center mb-6">
@@ -181,7 +181,7 @@ export default function AgendaPage({ active = true }) {
         {/* ── Topo do Painel ── */}
         <div className="flex items-center justify-between gap-3 mb-5">
           <div>
-            <h1 className="font-display text-[1.75rem] leading-tight font-medium tracking-tight text-gray-900">
+            <h1 className="font-display text-[1.75rem] leading-tight font-normal tracking-tight text-gray-900">
               Painel do Salão
             </h1>
             <p className="text-xs text-gray-500 mt-0.5">

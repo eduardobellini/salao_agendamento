@@ -48,7 +48,7 @@ export default function App() {
       <a
         href="#conteudo"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-modal
-          focus:bg-white focus:px-4 focus:py-2 focus:rounded-xl focus:shadow-float focus:text-sm focus:font-medium"
+          focus:bg-white focus:text-gray-900 focus:px-4 focus:py-2 focus:rounded-xl focus:shadow-float focus:text-sm focus:font-medium"
       >
         Pular para o conteúdo
       </a>
@@ -56,20 +56,21 @@ export default function App() {
       {/* ── Navbar superior ── */}
       <nav
         aria-label="Principal"
-        className="sticky top-0 z-nav bg-gray-50/75 backdrop-blur-xl border-b border-gray-200/60"
+        className="sticky top-0 z-nav bg-brand-900 text-gray-50 border-b border-white/10"
       >
-        <div className="max-w-2xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 shrink-0">
-            <div className="w-8 h-8 bg-brand-500 rounded-[10px] flex items-center justify-center shadow-brand">
-              <i className="ti ti-scissors text-white text-[15px]" aria-hidden="true" />
-            </div>
-            <span className="font-display text-[17px] font-medium tracking-tight text-gray-900">
-              Mediterrâneo <span className="italic text-brand-600">Cabelo</span>
+        <div className="max-w-3xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 shrink-0">
+            <img src="/studio-icon.svg" alt="" width="36" height="36" className="w-9 h-9 rounded-xl" />
+            <span className="grid gap-0.5 leading-none">
+              <strong className="font-display font-normal text-[1.3rem] leading-none tracking-normal">
+                Mediterrâneo
+              </strong>
+              <span className="text-xs text-petal-400">Studio de Beleza</span>
             </span>
           </div>
 
           {/* Abas no topo apenas no desktop */}
-          <div className="hidden sm:flex gap-1 p-1 bg-gray-100 rounded-xl">
+          <div className="hidden sm:flex items-center gap-1">
             {TABS.map(t => {
               const active = view === t.id
               return (
@@ -77,13 +78,13 @@ export default function App() {
                   key={t.id}
                   onClick={() => selectView(t.id)}
                   aria-current={active ? 'page' : undefined}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium
-                    transition-all duration-200 active:scale-[0.97] whitespace-nowrap
+                  className={`flex items-center gap-1.5 px-3.5 min-h-[40px] rounded-lg text-sm
+                    transition-colors duration-200 active:scale-[0.97] whitespace-nowrap
                     ${active
-                      ? 'bg-white text-gray-900 shadow-sm'
-                      : 'text-gray-500 hover:text-gray-800'}`}
+                      ? 'bg-petal-300 text-brand-900 font-bold'
+                      : 'text-petal-400 font-medium hover:text-white hover:bg-white/10'}`}
                 >
-                  <i className={`ti ti-${t.icon} text-sm ${active ? 'text-brand-600' : ''}`} aria-hidden="true" />
+                  <i className={`ti ti-${t.icon} text-sm`} aria-hidden="true" />
                   <span>{t.label}</span>
                 </button>
               )
@@ -105,7 +106,7 @@ export default function App() {
           <div style={{ display: view === 'painel' ? 'block' : 'none' }}>
             <Suspense
               fallback={
-                <div className="min-h-[calc(100dvh-57px)] flex items-center justify-center">
+                <div className="min-h-[calc(100dvh-65px)] flex items-center justify-center">
                   <Spinner size="md" />
                 </div>
               }
@@ -119,8 +120,7 @@ export default function App() {
       {/* ── Navegação inferior (somente mobile) ── */}
       <nav
         aria-label="Principal"
-        className="sm:hidden fixed bottom-0 inset-x-0 z-nav bg-white/85 backdrop-blur-xl
-          border-t border-gray-200/60 pb-safe"
+        className="sm:hidden fixed bottom-0 inset-x-0 z-nav bg-brand-900 border-t border-white/10 pb-safe"
       >
         <div className="grid grid-cols-3 max-w-lg mx-auto">
           {TABS.map(t => {
@@ -131,12 +131,12 @@ export default function App() {
                 onClick={() => selectView(t.id)}
                 aria-current={active ? 'page' : undefined}
                 className={`relative flex flex-col items-center justify-center gap-1 py-2.5
-                  transition-colors active:bg-gray-50
-                  ${active ? 'text-brand-700' : 'text-gray-400'}`}
+                  transition-colors active:bg-white/5
+                  ${active ? 'text-petal-200' : 'text-petal-400/70'}`}
               >
                 <span
                   aria-hidden="true"
-                  className={`absolute top-0 h-0.5 w-10 rounded-full bg-brand-500 transition-transform duration-300
+                  className={`absolute top-0 h-0.5 w-10 rounded-full bg-petal-300 transition-transform duration-300
                     ${active ? 'scale-x-100' : 'scale-x-0'}`}
                 />
                 <i className={`ti ti-${t.icon} text-2xl leading-none`} aria-hidden="true" />

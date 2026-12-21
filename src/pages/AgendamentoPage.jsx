@@ -145,17 +145,17 @@ export default function AgendamentoPage({ active = true }) {
           initial={{ opacity: 0, scale: 0.96, y: 16 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           transition={{ type: 'spring', stiffness: 260, damping: 24 }}
-          className="bg-white rounded-[28px] ring-1 ring-gray-900/5 p-8 max-w-sm w-full text-center shadow-float"
+          className="bg-white rounded-3xl ring-1 ring-gray-900/5 p-8 max-w-sm w-full text-center shadow-float"
         >
           <motion.div
             initial={{ scale: 0.6, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             transition={{ type: 'spring', stiffness: 320, damping: 16, delay: 0.12 }}
-            className="w-16 h-16 bg-brand-500 rounded-[20px] flex items-center justify-center mx-auto mb-6 shadow-brand"
+            className="w-16 h-16 bg-brand-500 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-brand"
           >
             <i className="ti ti-check text-3xl text-white" aria-hidden="true" />
           </motion.div>
-          <h2 className="font-display text-[1.75rem] leading-tight font-medium tracking-tight text-gray-900 mb-2">
+          <h2 className="font-display text-[1.75rem] leading-tight font-normal tracking-tight text-gray-900 mb-2">
             Horário reservado
           </h2>
           <p className="text-gray-500 text-[15px] mb-6">Te esperamos no salão.</p>
@@ -192,7 +192,7 @@ export default function AgendamentoPage({ active = true }) {
       <div className="max-w-lg mx-auto">
         <StepIndicator current={step} total={TOTAL} labels={STEP_LABELS} />
 
-        <div className="bg-white/90 backdrop-blur-md rounded-[28px] ring-1 ring-gray-900/5 p-5 pt-6 pb-5 sm:p-8 shadow-soft">
+        <div className="bg-white/90 backdrop-blur-md rounded-3xl ring-1 ring-gray-900/5 p-5 pt-6 pb-5 sm:p-8 shadow-soft">
           <AnimatePresence mode="wait">
             <motion.div
               key={step}

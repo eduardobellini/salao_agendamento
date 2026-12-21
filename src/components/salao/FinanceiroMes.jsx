@@ -103,7 +103,7 @@ export function FinanceiroMes({
           </button>
 
           <div className="text-center">
-            <p className="font-display text-xl font-medium text-gray-900">
+            <p className="font-display text-xl font-normal text-gray-900">
               {nomeMes} <span className="text-gray-400 tabular-nums">{ano}</span>
             </p>
             {!isMesAtual && (
@@ -163,7 +163,7 @@ export function FinanceiroMes({
 
       {loading ? (
         <div className="space-y-4" role="status" aria-label="Carregando financeiro">
-          <Skeleton className="h-52 rounded-[28px]" />
+          <Skeleton className="h-52 rounded-3xl" />
           <div className="grid grid-cols-2 gap-3">
             <Skeleton className="h-32 rounded-2xl" />
             <Skeleton className="h-32 rounded-2xl" />
@@ -175,13 +175,13 @@ export function FinanceiroMes({
       ) : dados && !needsMigration ? (
         <>
           {/* ── 1. Grande Cartão de Ganhos do Mês ── */}
-          <div className="bg-gradient-to-br from-brand-600 to-brand-800 text-white rounded-[28px] p-6 shadow-float">
+          <div className="bg-gradient-to-br from-brand-600 to-brand-800 text-white rounded-3xl p-6 shadow-float">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="text-brand-100 text-sm font-medium">
                   Total do mês de {nomeMes}
                 </p>
-                <p className="font-display text-4xl sm:text-[2.75rem] leading-none font-medium tracking-tight tabular-nums mt-2">
+                <p className="font-sans text-4xl sm:text-[2.75rem] leading-none font-semibold tracking-tight tabular-nums mt-2">
                   {formatBRL(receitaTotal)}
                 </p>
               </div>
@@ -279,10 +279,10 @@ export function FinanceiroMes({
           </div>
 
           {/* ── 3. Gráfico Simples: Movimento Dia a Dia ── */}
-          <section className="bg-white rounded-[24px] ring-1 ring-gray-900/5 p-5 shadow-soft">
+          <section className="bg-white rounded-3xl ring-1 ring-gray-900/5 p-5 shadow-soft">
             <div className="flex items-start justify-between gap-3 mb-4">
               <div>
-                <h2 className="font-display text-lg font-medium text-gray-900">
+                <h2 className="font-display text-lg font-normal text-gray-900">
                   Ganhos dia a dia
                 </h2>
                 <p className="text-xs text-gray-500 mt-0.5">
@@ -381,8 +381,8 @@ export function FinanceiroMes({
           </section>
 
           {/* ── 4. Ganhos por Profissional no Mês ── */}
-          <section className="bg-white rounded-[24px] ring-1 ring-gray-900/5 p-5 shadow-soft">
-            <h2 className="font-display text-lg font-medium text-gray-900 mb-0.5">
+          <section className="bg-white rounded-3xl ring-1 ring-gray-900/5 p-5 shadow-soft">
+            <h2 className="font-display text-lg font-normal text-gray-900 mb-0.5">
               Ganhos por profissional
             </h2>
             <p className="text-xs text-gray-500 mb-4">
@@ -401,7 +401,7 @@ export function FinanceiroMes({
                     <div className="flex items-center justify-between gap-3 mb-1.5">
                       <div className="flex items-center gap-2.5 min-w-0">
                         <span
-                          className={`w-9 h-9 rounded-xl flex items-center justify-center font-display text-sm font-medium shrink-0
+                          className={`w-9 h-9 rounded-xl flex items-center justify-center font-display text-sm font-normal shrink-0
                             ${cor.bg} ${cor.text}`}
                           aria-hidden="true"
                         >
@@ -415,7 +415,7 @@ export function FinanceiroMes({
                           </p>
                         </div>
                       </div>
-                      <p className="font-display text-lg font-medium text-gray-900 tabular-nums shrink-0">
+                      <p className="font-sans text-lg font-semibold text-gray-900 tabular-nums shrink-0">
                         {formatBRL(val)}
                       </p>
                     </div>
@@ -433,8 +433,8 @@ export function FinanceiroMes({
 
           {/* ── 5. Serviços Mais Pedidos no Mês ── */}
           {porServico.length > 0 && (
-            <section className="bg-white rounded-[24px] ring-1 ring-gray-900/5 p-5 shadow-soft">
-              <h2 className="font-display text-lg font-medium text-gray-900 mb-0.5">
+            <section className="bg-white rounded-3xl ring-1 ring-gray-900/5 p-5 shadow-soft">
+              <h2 className="font-display text-lg font-normal text-gray-900 mb-0.5">
                 Serviços que mais saíram
               </h2>
               <p className="text-xs text-gray-500 mb-4">
@@ -465,8 +465,8 @@ export function FinanceiroMes({
           )}
 
           {/* ── 6. Clientes Fiéis & Recorrentes ── */}
-          <section className="bg-white rounded-[24px] ring-1 ring-gray-900/5 p-5 shadow-soft">
-            <h2 className="font-display text-lg font-medium text-gray-900 mb-0.5">
+          <section className="bg-white rounded-3xl ring-1 ring-gray-900/5 p-5 shadow-soft">
+            <h2 className="font-display text-lg font-normal text-gray-900 mb-0.5">
               Clientes mais frequentes
             </h2>
             <p className="text-xs text-gray-500 mb-4">
@@ -536,14 +536,14 @@ export function FinanceiroMes({
 
 function CardMetrica({ icon, corIcone, valor, titulo, explicacao }) {
   return (
-    <div className="bg-white rounded-[22px] ring-1 ring-gray-900/5 p-4 shadow-soft flex flex-col justify-between">
+    <div className="bg-white rounded-3xl ring-1 ring-gray-900/5 p-4 shadow-soft flex flex-col justify-between">
       <div className="flex items-center justify-between gap-2 mb-2">
         <span className={`w-9 h-9 rounded-xl flex items-center justify-center ${corIcone}`}>
           <i className={`ti ti-${icon} text-lg`} aria-hidden="true" />
         </span>
       </div>
       <div>
-        <p className="font-display text-3xl font-medium tracking-tight text-gray-900 tabular-nums leading-none">
+        <p className="font-sans text-3xl font-semibold tracking-tight text-gray-900 tabular-nums leading-none">
           {valor}
         </p>
         <p className="text-sm font-semibold text-gray-800 mt-1.5 leading-snug">{titulo}</p>
