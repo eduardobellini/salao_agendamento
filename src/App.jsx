@@ -118,9 +118,13 @@ export default function App() {
       </main>
 
       {/* ── Navegação inferior (somente mobile) ── */}
+      {/* O ::after estende o fundo da barra para baixo: no Safari do iPhone, ao
+          arrastar a página, a barra de endereço flutuante muda de tamanho e a
+          barra fixa fica alguns pixels acima da borda, mostrando o conteúdo por baixo */}
       <nav
         aria-label="Principal"
-        className="sm:hidden fixed bottom-0 inset-x-0 z-nav bg-brand-900 border-t border-white/10 pb-safe"
+        className="sm:hidden fixed bottom-0 inset-x-0 z-nav bg-brand-900 border-t border-white/10 pb-safe
+          after:content-[''] after:absolute after:inset-x-0 after:top-full after:h-[50vh] after:bg-brand-900"
       >
         <div className="grid grid-cols-3 max-w-lg mx-auto">
           {TABS.map(t => {
