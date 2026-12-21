@@ -71,7 +71,7 @@ export default {
       animation: {
         fadein: 'fadein .2s ease-out',
         // Giro calmo para os indicadores de carregamento (o padrão é 1s)
-        'spin-slow': 'spin 10s linear infinite',
+        'spin-slow': 'spin 6s linear infinite',
         slideup: 'slideup .28s cubic-bezier(.2,.8,.2,1)',
         pop: 'pop .22s cubic-bezier(.2,.8,.2,1)',
       },

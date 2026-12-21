@@ -78,7 +78,7 @@
     /* O indicador de carregamento continua girando devagar: ele mostra que algo
        está acontecendo, e um giro lento não incomoda quem reduz o movimento */
     .animate-spin-slow {
-      animation-duration: 10s !important;
+      animation-duration: 6s !important;
       animation-iteration-count: infinite !important;
     }
   }
