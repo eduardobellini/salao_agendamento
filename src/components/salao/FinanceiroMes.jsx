@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect } from 'react'
 import { MONTHS, DAYS, COR_MAP } from '../../lib/constants'
-import { ErrorBox, Skeleton } from '../shared/UI'
+import { ErrorBox, Carregando } from '../shared/UI'
 import {
   formatBRL,
   formatDateCurta,
@@ -162,16 +162,7 @@ export function FinanceiroMes({
       <ErrorBox onRetry={onRefresh}>{error}</ErrorBox>
 
       {loading ? (
-        <div className="space-y-4" role="status" aria-label="Carregando financeiro">
-          <Skeleton className="h-52 rounded-3xl" />
-          <div className="grid grid-cols-2 gap-3">
-            <Skeleton className="h-32 rounded-2xl" />
-            <Skeleton className="h-32 rounded-2xl" />
-            <Skeleton className="h-32 rounded-2xl" />
-            <Skeleton className="h-32 rounded-2xl" />
-          </div>
-          <Skeleton className="h-56 rounded-2xl" />
-        </div>
+        <Carregando className="!py-20">Carregando o financeiro…</Carregando>
       ) : dados && !needsMigration ? (
         <>
           {/* ── 1. Grande Cartão de Ganhos do Mês ── */}

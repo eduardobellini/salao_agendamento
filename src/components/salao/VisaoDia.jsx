@@ -6,7 +6,7 @@ import {
   somaDuracao,
   cancelarAgendamentoSalao,
 } from '../../hooks/useAgendamento'
-import { Modal, ErrorBox, Skeleton, SkeletonList, Spinner } from '../shared/UI'
+import { Modal, ErrorBox, Carregando, Spinner } from '../shared/UI'
 import {
   toLocalISODate,
   parseISODate,
@@ -596,7 +596,7 @@ export function VisaoDia({
 
       {/* ── Grande Cartão de Ganhos do Dia ── */}
       {loadingDia ? (
-        <Skeleton className="h-44 rounded-3xl" />
+        <Carregando className="!py-0 h-44">Carregando o dia…</Carregando>
       ) : (
         <div className="bg-gradient-to-br from-brand-600 to-brand-800 text-white rounded-3xl p-6 shadow-float">
           <div className="flex items-start justify-between gap-3">
@@ -665,9 +665,7 @@ export function VisaoDia({
         </div>
 
         {loadingFuncionarias ? (
-          <div className="flex gap-2 overflow-x-auto pb-1">
-            {[0, 1, 2, 3].map(i => <Skeleton key={i} className="h-16 w-32 rounded-2xl shrink-0" />)}
-          </div>
+          <div className="h-16" aria-hidden="true" />
         ) : (
           <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
             <button
@@ -793,7 +791,7 @@ export function VisaoDia({
         </div>
 
         {loadingDia ? (
-          <SkeletonList count={4} className="flex flex-col gap-2.5" itemClassName="h-20 rounded-2xl" />
+          null
         ) : funcionariaSelecionada && modoVisual === 'horarios' ? (
           <div className="bg-white rounded-2xl ring-1 ring-gray-900/5 p-4 shadow-soft">
             <GradeHorariosProfissional
