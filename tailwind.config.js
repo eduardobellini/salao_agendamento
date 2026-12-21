@@ -11,7 +11,7 @@ export default {
       colors: {
         // Vinho do Mediterrâneo Studio de Beleza — a única cor de destaque do app
         brand: {
-          50:  '#fbf3f1',
+          50: '#fbf3f1',
           100: '#f5e9e5',
           200: '#f1d7d4',
           300: '#e0aca8',
@@ -24,7 +24,7 @@ export default {
         },
         // Neutros puxados para o rosado (papel, blush, tinta), como no site
         gray: {
-          50:  '#fffaf7',
+          50: '#fffaf7',
           100: '#f7eeea',
           200: '#e6d6d2',
           300: '#cfb5b0',
@@ -52,7 +52,7 @@ export default {
         '3xl': '8px',
       },
       boxShadow: {
-        'soft':  '0 1px 2px rgba(64, 20, 26, 0.04), 0 12px 36px -14px rgba(64, 20, 26, 0.12)',
+        'soft': '0 1px 2px rgba(64, 20, 26, 0.04), 0 12px 36px -14px rgba(64, 20, 26, 0.12)',
         'float': '0 2px 4px rgba(64, 20, 26, 0.08), 0 24px 48px -16px rgba(64, 20, 26, 0.28)',
         'brand': '0 8px 18px -10px rgba(132, 30, 43, 0.6)',
       },
@@ -64,7 +64,7 @@ export default {
         fadein: { from: { opacity: '0' }, to: { opacity: '1' } },
         slideup: { from: { transform: 'translateY(100%)' }, to: { transform: 'translateY(0)' } },
         pop: {
-          '0%':   { transform: 'scale(0.96)', opacity: '0' },
+          '0%': { transform: 'scale(0.96)', opacity: '0' },
           '100%': { transform: 'scale(1)', opacity: '1' },
         },
       },
