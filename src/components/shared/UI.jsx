@@ -146,6 +146,16 @@ export function Spinner({ size = 'md', color = 'brand' }) {
   )
 }
 
+// Indicador de carregamento centralizado, com texto, para listas que ainda não chegaram
+export function Carregando({ children = 'Carregando…', className = '' }) {
+  return (
+    <div role="status" className={`flex flex-col items-center justify-center gap-3 py-12 ${className}`}>
+      <div aria-hidden="true" className="w-8 h-8 border-[2px] border-brand-200 border-t-brand-500 rounded-full animate-spin" />
+      <p className="text-sm text-gray-500">{children}</p>
+    </div>
+  )
+}
+
 // Bloco de carregamento no formato do conteúdo que vai aparecer
 export function Skeleton({ className = '' }) {
   return <div aria-hidden="true" className={`bg-gray-200/70 rounded-lg animate-pulse ${className}`} />

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { useAgendamentosCliente, cancelarAgendamento, getServicosDoAgendamento } from '../hooks/useAgendamento'
 import { DAYS, MONTHS, COR_MAP } from '../lib/constants'
-import { Spinner, ErrorBox, PageTitle, SkeletonList } from '../components/shared/UI'
+import { Spinner, ErrorBox, PageTitle, Carregando } from '../components/shared/UI'
 
 function formatPhone(raw) {
   const digits = raw.replace(/\D/g, '').slice(0, 11)
@@ -99,7 +99,7 @@ export default function MeusAgendamentosPage() {
 
         <div aria-live="polite">
           {/* Loading */}
-          {loading && <SkeletonList count={2} className="flex flex-col gap-3" itemClassName="h-[156px] rounded-3xl" />}
+          {loading && <Carregando>Buscando seus horários…</Carregando>}
 
           {/* Nenhum resultado */}
           {!loading && !loadError && searchPhone && agendamentos.length === 0 && (

@@ -8,8 +8,7 @@ import {
   EditBanner,
   ErrorBox,
   PageTitle,
-  Skeleton,
-  SkeletonList,
+  Carregando,
 } from '../shared/UI'
 
 // ─── Utilitários ────────────────────────────────────────────────────────────
@@ -81,7 +80,7 @@ export function StepServico({ selected, onToggle, onNext, editMode, onCancelEdit
       </ErrorBox>
 
       {loading ? (
-        <SkeletonList count={4} className="flex flex-col gap-2.5 mb-6" />
+        <Carregando className="mb-6">Carregando os serviços…</Carregando>
       ) : (
         <div className="flex flex-col gap-2.5 mb-6">
           {servicos.map(s => {
@@ -175,7 +174,7 @@ export function StepFuncionaria({
       </ErrorBox>
 
       {loading ? (
-        <SkeletonList count={4} className="grid grid-cols-2 gap-2.5 mb-6" itemClassName="h-[136px] rounded-2xl" />
+        <Carregando className="mb-6">Carregando as profissionais…</Carregando>
       ) : (
         <div className="grid grid-cols-2 gap-2.5 mb-6">
           {funcionarias.map(f => {
@@ -356,9 +355,7 @@ export function StepDataHora({
           )}
           <ErrorBox className="mb-4">{errSlots}</ErrorBox>
           {loadingSlots ? (
-            <div role="status" aria-label="Carregando horários" className="grid grid-cols-3 gap-2">
-              {HOURS.map(h => <Skeleton key={h} className="h-12 rounded-xl" />)}
-            </div>
+            <Carregando className="!py-8">Buscando horários livres…</Carregando>
           ) : semHorarios ? (
             <div className="bg-gray-100 rounded-xl px-4 py-5 text-center">
               <p className="text-sm font-medium text-gray-800">Nenhum horário livre neste dia</p>
