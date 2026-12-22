@@ -6,37 +6,25 @@
   html {
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
-    scroll-behavior: smooth;
+    /* No html (e não no body): é daqui que o Safari lê, evitando o "elástico"
+       que descolava o cabeçalho do topo */
+    overscroll-behavior-y: none;
+    background-color: theme('colors.gray.50');
   }
 
   body {
-    overscroll-behavior-y: none;
     padding-left: env(safe-area-inset-left);
     padding-right: env(safe-area-inset-right);
 
     color: theme('colors.gray.900');
-    background-color: theme('colors.gray.50');
+    /* Grão sutil. É uma imagem pronta: o filtro SVG em camada fixa que havia aqui
+       era recalculado sempre que a barra do navegador abria ou fechava */
+    background: theme('colors.gray.50') url('./assets/grao.png') 0 0 / 160px 160px;
     line-height: 1.55;
-  }
-
-  /* Grão sutil por trás de todo o conteúdo — tira o aspecto chapado do fundo */
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    opacity: 0.05;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 
   h1, h2, h3 {
     text-wrap: balance;
-  }
-
-  /* Títulos em serifa fina e apertada, como no site do Studio */
-  .font-display {
-    letter-spacing: -0.03em;
   }
 
   /* Títulos em serifa fina e apertada, como no site do Studio */
@@ -49,7 +37,10 @@
   }
 
   button,
-  a {
+  a,
+  label {
+    /* Sem a espera pelo toque duplo (zoom) */
+    touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -67,7 +58,6 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    html { scroll-behavior: auto; }
     *, *::before, *::after {
       animation-duration: 0.01ms !important;
       /* Sem isto, animações infinitas rodariam milhares de vezes por segundo */
@@ -77,7 +67,7 @@
 
     /* O indicador de carregamento continua girando devagar: ele mostra que algo
        está acontecendo, e um giro lento não incomoda quem reduz o movimento */
-    .animate-spin-slow {
+    .animate-carregando {
       animation-duration: 6s !important;
       animation-iteration-count: infinite !important;
     }

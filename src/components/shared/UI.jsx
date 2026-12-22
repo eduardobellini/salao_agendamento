@@ -1,28 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react'
-
-// Mantém o "carregando" visível por um tempo mínimo, para o indicador não
-// piscar e sumir quando a resposta chega rápido demais.
-export function useCarregandoMinimo(loading, ms = 900) {
-  const [segurando, setSegurando] = useState(loading)
-  const inicio = useRef(0)
-
-  useEffect(() => {
-    if (loading) {
-      inicio.current = Date.now()
-      setSegurando(true)
-      return
-    }
-    const resto = ms - (Date.now() - inicio.current)
-    if (resto <= 0) {
-      setSegurando(false)
-      return
-    }
-    const t = setTimeout(() => setSegurando(false), resto)
-    return () => clearTimeout(t)
-  }, [loading, ms])
-
-  return loading || segurando
-}
+import { useEffect, useId } from 'react'
 
 export function StepIndicator({ current, total, labels = [] }) {
   return (
@@ -96,7 +72,7 @@ export function BtnPrimary({ children, onClick, disabled, loading, className = '
       aria-busy={loading || undefined}
       className={`w-full bg-brand-500 hover:bg-brand-600 active:bg-brand-700
         disabled:bg-gray-200 disabled:text-gray-400 disabled:shadow-none disabled:cursor-not-allowed
-        text-white font-semibold py-3.5 px-6 rounded-2xl transition-all duration-200
+        text-white font-semibold py-3.5 px-6 rounded-2xl transition duration-150
         shadow-brand hover:-translate-y-px active:translate-y-0 active:scale-[0.98]
         disabled:hover:translate-y-0
         flex items-center justify-center gap-2 ${className}`}
@@ -112,7 +88,7 @@ export function BtnBack({ children, onClick }) {
     <button
       onClick={onClick}
       className="w-full text-gray-500 font-medium py-2.5 px-6 rounded-xl
-        hover:text-gray-900 hover:bg-gray-100 active:scale-[0.98] transition-all duration-200
+        hover:text-gray-900 hover:bg-gray-100 active:scale-[0.98] transition duration-150
         flex items-center justify-center gap-1.5 text-sm"
     >
       <i className="ti ti-arrow-left text-sm" />
@@ -165,7 +141,7 @@ export function Spinner({ size = 'md', color = 'brand' }) {
     <div
       role="status"
       aria-label="Carregando"
-      className={`${sizes[size]} ${colors[color]} rounded-full animate-spin-slow`}
+      className={`${sizes[size]} ${colors[color]} rounded-full animate-carregando`}
     />
   )
 }
@@ -174,7 +150,7 @@ export function Spinner({ size = 'md', color = 'brand' }) {
 export function Carregando({ children = 'Carregando…', className = '' }) {
   return (
     <div role="status" className={`flex flex-col items-center justify-center gap-3 py-12 ${className}`}>
-      <div aria-hidden="true" className="w-8 h-8 border-[2px] border-brand-200 border-t-brand-500 rounded-full animate-spin-slow" />
+      <div aria-hidden="true" className="w-8 h-8 border-[2px] border-brand-200 border-t-brand-500 rounded-full animate-carregando" />
       <p className="text-sm text-gray-500">{children}</p>
     </div>
   )

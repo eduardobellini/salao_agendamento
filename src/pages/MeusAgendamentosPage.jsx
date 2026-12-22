@@ -1,8 +1,7 @@
 import { useState } from 'react'
-import { motion } from 'framer-motion'
 import { useAgendamentosCliente, cancelarAgendamento, getServicosDoAgendamento } from '../hooks/useAgendamento'
 import { DAYS, MONTHS, COR_MAP } from '../lib/constants'
-import { Spinner, ErrorBox, PageTitle, Carregando, useCarregandoMinimo } from '../components/shared/UI'
+import { Spinner, ErrorBox, PageTitle, Carregando } from '../components/shared/UI'
 
 function formatPhone(raw) {
   const digits = raw.replace(/\D/g, '').slice(0, 11)
@@ -26,8 +25,7 @@ export default function MeusAgendamentosPage() {
   const [cancelError, setCancelError] = useState(null)
 
   const digits = phoneInput.replace(/\D/g, '')
-  const { agendamentos, loading: buscando, error: loadError, refetch } = useAgendamentosCliente(searchPhone)
-  const loading = useCarregandoMinimo(buscando)
+  const { agendamentos, loading, error: loadError, refetch } = useAgendamentosCliente(searchPhone)
 
   function handleSearch(e) {
     e.preventDefault()
@@ -50,15 +48,12 @@ export default function MeusAgendamentosPage() {
   }
 
   return (
-    <div className="min-h-[calc(100dvh-57px)] pt-6 pb-12 sm:pt-10 px-4">
+    <div className="min-h-[calc(100svh-57px)] pt-6 pb-12 sm:pt-10 px-4">
       <div className="max-w-lg mx-auto">
 
         {/* Busca por telefone */}
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3, ease: [0.2, 0.8, 0.2, 1] }}
-          className="bg-white/90 backdrop-blur-md rounded-3xl ring-1 ring-gray-900/5 p-5 pt-6 sm:p-8 shadow-soft mb-6"
+        <div
+          className="animate-surgir bg-white rounded-3xl ring-1 ring-gray-900/5 p-5 pt-6 sm:p-8 shadow-soft mb-6"
         >
           <PageTitle
             title="Meus horários"
@@ -94,7 +89,7 @@ export default function MeusAgendamentosPage() {
               Buscar
             </button>
           </form>
-        </motion.div>
+        </div>
 
         <ErrorBox className="mb-4" onRetry={refetch}>{loadError}</ErrorBox>
 
@@ -117,29 +112,18 @@ export default function MeusAgendamentosPage() {
 
           {/* Lista de agendamentos */}
           {!loading && agendamentos.length > 0 && (
-            <motion.ul
-              initial="hidden"
-              animate="visible"
-              variants={{
-                visible: { transition: { staggerChildren: 0.07 } },
-                hidden: {},
-              }}
-              className="flex flex-col gap-3"
-            >
-              {agendamentos.map(ag => {
+            <ul className="flex flex-col gap-3">
+              {agendamentos.map((ag, i) => {
                 const cor = COR_MAP[ag.funcionarias?.cor] ?? COR_MAP.teal
                 const isConfirming = cancelingId === ag.id
                 const servicosAg = getServicosDoAgendamento(ag)
                 const dt = parseISO(ag.data)
 
                 return (
-                  <motion.li
+                  <li
                     key={ag.id}
-                    variants={{
-                      hidden: { opacity: 0, y: 12 },
-                      visible: { opacity: 1, y: 0 },
-                    }}
-                    className="bg-white rounded-3xl ring-1 ring-gray-900/5 p-4 shadow-soft"
+                    style={{ animationDelay: `${Math.min(i, 5) * 50}ms` }}
+                    className="animate-surgir bg-white rounded-3xl ring-1 ring-gray-900/5 p-4 shadow-soft"
                   >
                     <div className="flex items-stretch gap-4">
                       {/* Bloco de data */}
@@ -222,10 +206,10 @@ export default function MeusAgendamentosPage() {
                         </div>
                       </div>
                     )}
-                  </motion.li>
+                  </li>
                 )
               })}
-            </motion.ul>
+            </ul>
           )}
         </div>
       </div>

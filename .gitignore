@@ -24,3 +24,6 @@ npm-debug.log*
 
 # Supabase temp
 supabase/.temp/
+
+# Fonte de ícones gerada no build (scripts/gerar-icones.mjs)
+src/icones/

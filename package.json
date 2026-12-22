@@ -4,20 +4,24 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
+    "icones": "node scripts/gerar-icones.mjs",
+    "predev": "npm run icones",
     "dev": "vite",
+    "prebuild": "npm run icones",
     "build": "vite build",
     "preview": "vite preview"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.45.0",
-    "framer-motion": "^12.43.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },
   "devDependencies": {
+    "@tabler/icons-webfont": "^3.49.0",
     "@vitejs/plugin-react": "^4.7.0",
     "autoprefixer": "^10.4.20",
     "postcss": "^8.4.47",
+    "subset-font": "^2.10.0",
     "supabase": "^2.110.0",
     "tailwindcss": "^3.4.14",
     "vite": "^7.3.8"

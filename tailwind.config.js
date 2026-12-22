@@ -1,6 +1,8 @@
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ['./index.html', './src/**/*.{js,jsx}'],
+  // No celular o :hover fica "grudado" no item tocado, inclusive ao rolar a lista
+  future: { hoverOnlyWhenSupported: true },
   theme: {
     extend: {
       fontFamily: {
@@ -63,6 +65,14 @@ export default {
       keyframes: {
         fadein: { from: { opacity: '0' }, to: { opacity: '1' } },
         slideup: { from: { transform: 'translateY(100%)' }, to: { transform: 'translateY(0)' } },
+        etapa: {
+          from: { transform: 'translateX(12px)', opacity: '0' },
+          to: { transform: 'none', opacity: '1' },
+        },
+        surgir: {
+          from: { transform: 'translateY(10px)', opacity: '0' },
+          to: { transform: 'none', opacity: '1' },
+        },
         pop: {
           '0%': { transform: 'scale(0.96)', opacity: '0' },
           '100%': { transform: 'scale(1)', opacity: '1' },
@@ -70,8 +80,10 @@ export default {
       },
       animation: {
         fadein: 'fadein .2s ease-out',
-        // Giro calmo para os indicadores de carregamento (o padrão é 1s)
-        'spin-slow': 'spin 6s linear infinite',
+        etapa: 'etapa .2s cubic-bezier(.2,.8,.2,1)',
+        surgir: 'surgir .25s cubic-bezier(.2,.8,.2,1) backwards',
+        // Rápido o bastante para parecer vivo: com 6s por volta parecia travado
+        carregando: 'spin .9s linear infinite',
         slideup: 'slideup .28s cubic-bezier(.2,.8,.2,1)',
         pop: 'pop .22s cubic-bezier(.2,.8,.2,1)',
       },

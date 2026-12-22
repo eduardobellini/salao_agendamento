@@ -8,8 +8,8 @@ import {
   EditBanner,
   ErrorBox,
   PageTitle,
-  Carregando,
-  useCarregandoMinimo,
+  Skeleton,
+  SkeletonList,
 } from '../shared/UI'
 
 // ─── Utilitários ────────────────────────────────────────────────────────────
@@ -60,8 +60,7 @@ function StepActions({ onNext, onBack, disabled, editMode }) {
 // ─── Step 1: Serviço ────────────────────────────────────────────────────────
 
 export function StepServico({ selected, onToggle, onNext, editMode, onCancelEdit }) {
-  const { servicos, loading: buscando, error } = useServicos()
-  const loading = useCarregandoMinimo(buscando)
+  const { servicos, loading, error } = useServicos()
 
   const selecionados = selected ?? []
   const isSel = id => selecionados.some(s => s.id === id)
@@ -82,7 +81,7 @@ export function StepServico({ selected, onToggle, onNext, editMode, onCancelEdit
       </ErrorBox>
 
       {loading ? (
-        <Carregando className="mb-6">Carregando os serviços…</Carregando>
+        <SkeletonList count={8} className="flex flex-col gap-2.5 mb-6" itemClassName="h-[72px] rounded-2xl" />
       ) : (
         <div className="flex flex-col gap-2.5 mb-6">
           {servicos.map(s => {
@@ -93,7 +92,7 @@ export function StepServico({ selected, onToggle, onNext, editMode, onCancelEdit
                 onClick={() => onToggle(s)}
                 aria-pressed={sel}
                 className={`group flex items-center gap-4 p-3.5 pr-4 rounded-2xl text-left
-                  transition-all duration-200 active:scale-[0.985]
+                  transition duration-150 active:scale-[0.985]
                   ${sel
                     ? 'bg-brand-50 ring-2 ring-inset ring-brand-500'
                     : 'bg-white ring-1 ring-inset ring-gray-200 hover:ring-gray-300 hover:bg-gray-50'
@@ -101,7 +100,7 @@ export function StepServico({ selected, onToggle, onNext, editMode, onCancelEdit
               >
                 <div
                   className={`w-11 h-11 rounded-xl flex items-center justify-center text-xl shrink-0
-                    transition-colors duration-200
+                    transition-colors duration-150
                     ${sel ? 'bg-brand-500 text-white' : 'bg-gray-100 text-gray-600 group-hover:bg-white'}`}
                 >
                   <i className={`ti ti-${s.icone}`} aria-hidden="true" />
@@ -116,7 +115,7 @@ export function StepServico({ selected, onToggle, onNext, editMode, onCancelEdit
                 <div
                   aria-hidden="true"
                   className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0
-                    transition-all duration-200
+                    transition duration-150
                     ${sel
                       ? 'bg-brand-500 text-white scale-100'
                       : 'ring-1 ring-inset ring-gray-300 bg-white'
@@ -163,8 +162,7 @@ export function StepFuncionaria({
   editMode,
   onCancelEdit,
 }) {
-  const { funcionarias, loading: buscando, error } = useFuncionarias()
-  const loading = useCarregandoMinimo(buscando)
+  const { funcionarias, loading, error } = useFuncionarias()
 
   return (
     <div>
@@ -177,7 +175,7 @@ export function StepFuncionaria({
       </ErrorBox>
 
       {loading ? (
-        <Carregando className="mb-6">Carregando as profissionais…</Carregando>
+        <SkeletonList count={4} className="grid grid-cols-2 gap-2.5 mb-6" itemClassName="h-[148px] rounded-2xl" />
       ) : (
         <div className="grid grid-cols-2 gap-2.5 mb-6">
           {funcionarias.map(f => {
@@ -188,7 +186,7 @@ export function StepFuncionaria({
                 key={f.id}
                 onClick={() => onSelect(f)}
                 aria-pressed={sel}
-                className={`p-4 pt-5 rounded-2xl text-center relative transition-all duration-200
+                className={`p-4 pt-5 rounded-2xl text-center relative transition duration-150
                   active:scale-[0.98]
                   ${sel
                     ? 'bg-brand-50 ring-2 ring-inset ring-brand-500'
@@ -203,7 +201,7 @@ export function StepFuncionaria({
                 )}
                 <div
                   className={`w-14 h-14 rounded-2xl flex items-center justify-center
-                    font-display text-xl font-normal mx-auto mb-3 transition-colors duration-200
+                    font-display text-xl font-normal mx-auto mb-3 transition-colors duration-150
                     ${sel ? 'bg-brand-500 text-white' : `${cor.bg} ${cor.text}`}`}
                 >
                   {f.initials}
@@ -245,7 +243,7 @@ export function StepDataHora({
 
   // A duração total entra na consulta: um atendimento de 2h só cabe onde
   // houver 2 horas livres seguidas.
-  const { ocupados, loading: loadingSlots, error: errSlots } =
+  const { ocupados, loading: loadingSlots, error: errSlots, refetch } =
     useHorariosOcupados(funcionariaId, selectedData, duracaoMin, reloadToken)
   const cells = getMonthCalendar(calYear, calMonth)
   const isCurrentMonth = calYear === hoje.getFullYear() && calMonth === hoje.getMonth()
@@ -324,7 +322,7 @@ export function StepDataHora({
               onClick={() => handleSelectData(iso)}
               aria-pressed={sel}
               aria-label={`${DAYS[d.getDay()]}, ${d.getDate()} de ${MONTHS[d.getMonth()]}`}
-              className={`relative min-h-[44px] rounded-xl transition-all duration-200 text-sm font-medium
+              className={`relative min-h-[44px] rounded-xl transition duration-150 text-sm font-medium
                 tabular-nums active:scale-95
                 ${disabled
                   ? 'text-gray-300 cursor-not-allowed'
@@ -356,9 +354,12 @@ export function StepDataHora({
               horários com tempo livre suficiente.
             </p>
           )}
-          <ErrorBox className="mb-4">{errSlots}</ErrorBox>
-          {loadingSlots ? (
-            <Carregando className="!py-8">Buscando horários livres…</Carregando>
+          <ErrorBox className="mb-4" onRetry={refetch}>{errSlots}</ErrorBox>
+          {errSlots ? null : loadingSlots ? (
+            // Mesmo tamanho da grade real, para nada pular quando os horários chegam
+            <div role="status" aria-label="Buscando horários livres" className="grid grid-cols-3 gap-2">
+              {HOURS.map(h => <Skeleton key={h} className="h-12 !rounded-xl" />)}
+            </div>
           ) : semHorarios ? (
             <div className="bg-gray-100 rounded-xl px-4 py-5 text-center">
               <p className="text-sm font-medium text-gray-800">Nenhum horário livre neste dia</p>
@@ -374,7 +375,7 @@ export function StepDataHora({
                     disabled={disabled}
                     onClick={() => onSelectHora(h)}
                     aria-pressed={sel}
-                    className={`min-h-[48px] rounded-xl text-sm font-medium transition-all duration-200
+                    className={`min-h-[48px] rounded-xl text-sm font-medium transition duration-150
                       tabular-nums active:scale-95
                       ${disabled
                         ? 'text-gray-300 line-through decoration-gray-300 cursor-not-allowed bg-gray-100/60'

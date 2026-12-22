@@ -1,4 +1,4 @@
-import { useState, useEffect, lazy, Suspense } from 'react'
+import { useState, useEffect, useLayoutEffect, lazy, Suspense } from 'react'
 import AgendamentoPage from './pages/AgendamentoPage'
 import MeusAgendamentosPage from './pages/MeusAgendamentosPage'
 import { Spinner } from './components/shared/UI'
@@ -32,6 +32,9 @@ export default function App() {
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
 
+  // As abas dividem a mesma rolagem: cada uma abre do topo
+  useLayoutEffect(() => { window.scrollTo(0, 0) }, [view])
+
   function selectView(nextView) {
     setView(nextView)
     if (nextView === 'painel') setPainelMontado(true)
@@ -44,7 +47,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-dvh font-sans">
+    <div className="min-h-svh font-sans">
       <a
         href="#conteudo"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-modal
@@ -54,9 +57,11 @@ export default function App() {
       </a>
 
       {/* ── Navbar superior ── */}
+      {/* O ::before cobre o vão acima do cabeçalho quando o iPhone "estica" a página */}
       <nav
         aria-label="Principal"
-        className="sticky top-0 z-nav bg-brand-900 text-gray-50 border-b border-white/10"
+        className="sticky top-0 z-nav bg-brand-900 text-gray-50 border-b border-white/10
+          before:content-[''] before:absolute before:inset-x-0 before:bottom-full before:h-[50vh] before:bg-brand-900"
       >
         <div className="max-w-3xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 shrink-0">
@@ -106,7 +111,7 @@ export default function App() {
           <div style={{ display: view === 'painel' ? 'block' : 'none' }}>
             <Suspense
               fallback={
-                <div className="min-h-[calc(100dvh-65px)] flex items-center justify-center">
+                <div className="min-h-[calc(100svh-65px)] flex items-center justify-center">
                   <Spinner size="md" />
                 </div>
               }

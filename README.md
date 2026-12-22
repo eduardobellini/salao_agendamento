@@ -117,6 +117,11 @@ update servicos set ativo = false where nome = 'Nome do Serviço';
 Os ícones são do [Tabler Icons](https://tabler.io/icons) — use o nome sem o prefixo `ti-`.  
 Exemplos: `scissors`, `palette`, `droplet`, `sparkles`, `hand-finger`.
 
+O site embute só os ícones usados no código (a fonte é gerada por
+`scripts/gerar-icones.mjs` antes do `dev` e do `build`). Se um serviço usar um ícone
+de fora dessa lista, a fonte completa é baixada automaticamente. Funciona, mas pesa
+~550 KB: para evitar, inclua o serviço também em `supabase/schema.sql`.
+
 O campo `duracao_min` é levado a sério: um serviço de 120 min ocupa **dois** slots
 da agenda, e horários sem tempo livre suficiente não são oferecidos ao cliente.
 

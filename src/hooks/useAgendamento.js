@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import { supabase } from '../lib/supabase'
+import { garantirIcones } from '../lib/icones'
 
 function toLocalISODate(date) {
   const y = date.getFullYear()
@@ -35,46 +36,77 @@ export function getValorDoAgendamento(ag) {
   return somaPreco(getServicosDoAgendamento(ag))
 }
 
-export function useServicos() {
-  const [servicos, setServicos] = useState([])
-  const [loading, setLoading] = useState(true)
+// Catálogo (serviços e profissionais): muda raramente, então fica guardado na
+// memória da página. Trocar de etapa não busca de novo nem mostra "carregando".
+const VALIDADE_CATALOGO = 5 * 60 * 1000
+
+function criarCatalogo(buscar) {
+  let dados = null
+  let buscadoEm = 0
+  let emAndamento = null
+
+  function carregar() {
+    if (dados && Date.now() - buscadoEm < VALIDADE_CATALOGO) return Promise.resolve(dados)
+    // Quem chegar durante a busca aproveita o mesmo pedido
+    emAndamento ??= (async () => {
+      try {
+        const { data, error } = await buscar()
+        if (error) throw error
+        dados = data ?? []
+        buscadoEm = Date.now()
+        return dados
+      } finally {
+        emAndamento = null
+      }
+    })()
+    return emAndamento
+  }
+
+  return { carregar, atual: () => dados }
+}
+
+const catalogoServicos = criarCatalogo(async () => {
+  const res = await supabase.from('servicos').select('*').eq('ativo', true).order('nome')
+  garantirIcones((res.data ?? []).map(s => s.icone))
+  return res
+})
+
+const catalogoFuncionarias = criarCatalogo(() =>
+  supabase.from('funcionarias').select('*').eq('ativa', true).order('nome'),
+)
+
+const VAZIO = []
+
+function useCatalogo(catalogo) {
+  const [dados, setDados] = useState(catalogo.atual)
   const [error, setError] = useState(null)
 
   useEffect(() => {
-    supabase
-      .from('servicos')
-      .select('*')
-      .eq('ativo', true)
-      .order('nome')
-      .then(({ data, error }) => {
-        if (error) setError(error.message)
-        else setServicos(data ?? [])
-        setLoading(false)
-      })
-  }, [])
+    let cancelled = false
+    catalogo.carregar().then(
+      lista => { if (!cancelled) setDados(lista) },
+      // Se já há uma lista na tela, uma falha ao atualizar não atrapalha
+      err => { if (!cancelled && !catalogo.atual()) setError(err.message) },
+    )
+    return () => { cancelled = true }
+  }, [catalogo])
 
-  return { servicos, loading, error }
+  return { dados: dados ?? VAZIO, loading: !dados && !error, error }
+}
+
+/** Busca as profissionais com antecedência, enquanto a cliente escolhe os serviços. */
+export function adiantarFuncionarias() {
+  catalogoFuncionarias.carregar().catch(() => {}) // se falhar, a etapa 2 tenta de novo
+}
+
+export function useServicos() {
+  const { dados, loading, error } = useCatalogo(catalogoServicos)
+  return { servicos: dados, loading, error }
 }
 
 export function useFuncionarias() {
-  const [funcionarias, setFuncionarias] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
-
-  useEffect(() => {
-    supabase
-      .from('funcionarias')
-      .select('*')
-      .eq('ativa', true)
-      .order('nome')
-      .then(({ data, error }) => {
-        if (error) setError(error.message)
-        else setFuncionarias(data ?? [])
-        setLoading(false)
-      })
-  }, [])
-
-  return { funcionarias, loading, error }
+  const { dados, loading, error } = useCatalogo(catalogoFuncionarias)
+  return { funcionarias: dados, loading, error }
 }
 
 /**
@@ -83,9 +115,10 @@ export function useFuncionarias() {
  * serviço de 2h bloqueia os dois slots que ele ocupa, não só o primeiro.
  */
 export function useHorariosOcupados(funcionariaId, data, duracaoMin = 60, reloadToken = 0) {
-  const [ocupados, setOcupados] = useState([])
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState(null)
+  // Guarda para qual consulta a resposta vale. Assim os horários de um dia nunca
+  // aparecem em outro, e atualizar o mesmo dia não pisca a tela.
+  const [resposta, setResposta] = useState({ chave: null, ocupados: [], error: null })
+  const chave = funcionariaId && data ? `${funcionariaId}|${data}|${duracaoMin}` : null
   const [focusTick, setFocusTick] = useState(0)
 
   // Recarrega quando o usuário volta para a aba/app (ex.: cancelou em outro lugar)
@@ -102,13 +135,8 @@ export function useHorariosOcupados(funcionariaId, data, duracaoMin = 60, reload
   }, [])
 
   useEffect(() => {
-    if (!funcionariaId || !data) {
-      setOcupados([])
-      return
-    }
+    if (!chave) return
     let cancelled = false
-    setLoading(true)
-    setError(null)
     supabase
       .rpc('horarios_ocupados', {
         p_funcionaria_id: funcionariaId,
@@ -117,14 +145,25 @@ export function useHorariosOcupados(funcionariaId, data, duracaoMin = 60, reload
       })
       .then(({ data: rows, error: err }) => {
         if (cancelled) return
-        if (err) setError('Não foi possível carregar os horários. Tente de novo.')
-        else setOcupados((rows ?? []).map(h => String(h).slice(0, 5)))
-        setLoading(false)
+        if (err) {
+          // Se os horários deste dia já estão na tela, uma falha ao atualizar não os apaga
+          setResposta(r => (r.chave === chave && !r.error)
+            ? r
+            : { chave, ocupados: [], error: 'Não foi possível carregar os horários.' })
+        } else {
+          setResposta({ chave, ocupados: (rows ?? []).map(h => String(h).slice(0, 5)), error: null })
+        }
       })
     return () => { cancelled = true }
-  }, [funcionariaId, data, duracaoMin, reloadToken, focusTick])
+  }, [chave, funcionariaId, data, duracaoMin, reloadToken, focusTick])
 
-  return { ocupados, loading, error }
+  const valida = resposta.chave === chave
+  return {
+    ocupados: valida ? resposta.ocupados : VAZIO,
+    loading: chave !== null && !valida,
+    error: valida ? resposta.error : null,
+    refetch: () => setFocusTick(t => t + 1),
+  }
 }
 
 export async function criarAgendamento({

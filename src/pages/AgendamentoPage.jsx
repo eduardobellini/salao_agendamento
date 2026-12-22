@@ -1,9 +1,8 @@
-import { useState, useEffect } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { useState, useEffect, useLayoutEffect, useRef } from 'react'
 import { StepServico, StepFuncionaria, StepDataHora, StepDados } from '../components/cliente/Steps'
 import { Resumo } from '../components/cliente/Resumo'
 import { StepIndicator, BtnPrimary } from '../components/shared/UI'
-import { criarAgendamento, somaDuracao } from '../hooks/useAgendamento'
+import { adiantarFuncionarias, criarAgendamento, somaDuracao } from '../hooks/useAgendamento'
 import { DAYS, MONTHS } from '../lib/constants'
 
 const TOTAL = 5
@@ -26,6 +25,8 @@ export default function AgendamentoPage({ active = true }) {
     if (active) setAvailToken(t => t + 1)
   }, [active])
 
+  useEffect(adiantarFuncionarias, [])
+
   const [servicos, setServicos] = useState([])
   const [funcionaria, setFuncionaria] = useState(null)
   const [data, setData] = useState(null)
@@ -36,6 +37,14 @@ export default function AgendamentoPage({ active = true }) {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
   const [success, setSuccess] = useState(false)
+
+  // Cada etapa começa do topo (antes o título ficava escondido sob o cabeçalho).
+  // Antes da pintura, para não aparecer na posição antiga e depois pular.
+  const primeiraVez = useRef(true)
+  useLayoutEffect(() => {
+    if (primeiraVez.current) { primeiraVez.current = false; return }
+    window.scrollTo(0, 0)
+  }, [step, success])
 
   const isEditing = editingStep !== null
   const duracaoTotal = somaDuracao(servicos)
@@ -139,22 +148,15 @@ export default function AgendamentoPage({ active = true }) {
 
   if (success) {
     return (
-      <div className="min-h-[calc(100dvh-57px)] flex items-center justify-center px-4 pt-8 pb-12">
-        <motion.div
+      <div className="min-h-[calc(100svh-57px)] flex items-center justify-center px-4 pt-8 pb-12">
+        <div
           role="status"
-          initial={{ opacity: 0, scale: 0.96, y: 16 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          transition={{ type: 'spring', stiffness: 260, damping: 24 }}
-          className="bg-white rounded-3xl ring-1 ring-gray-900/5 p-8 max-w-sm w-full text-center shadow-float"
+          className="animate-pop bg-white rounded-3xl ring-1 ring-gray-900/5 p-8 max-w-sm w-full text-center shadow-float"
         >
-          <motion.div
-            initial={{ scale: 0.6, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ type: 'spring', stiffness: 320, damping: 16, delay: 0.12 }}
-            className="w-16 h-16 bg-brand-500 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-brand"
+          <div className="w-16 h-16 bg-brand-500 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-brand"
           >
             <i className="ti ti-check text-3xl text-white" aria-hidden="true" />
-          </motion.div>
+          </div>
           <h2 className="font-display text-[1.75rem] leading-tight font-normal tracking-tight text-gray-900 mb-2">
             Horário reservado
           </h2>
@@ -180,7 +182,7 @@ export default function AgendamentoPage({ active = true }) {
           <p className="text-xs text-gray-500 mt-4">
             Para ver ou cancelar, use a aba “Meus horários”.
           </p>
-        </motion.div>
+        </div>
       </div>
     )
   }
@@ -188,85 +190,78 @@ export default function AgendamentoPage({ active = true }) {
   // ── Fluxo principal ──────────────────────────────────────────────────────
 
   return (
-    <div className="min-h-[calc(100dvh-57px)] pt-6 pb-12 sm:pt-10 px-4">
+    <div className="min-h-[calc(100svh-57px)] pt-6 pb-12 sm:pt-10 px-4">
       <div className="max-w-lg mx-auto">
         <StepIndicator current={step} total={TOTAL} labels={STEP_LABELS} />
 
-        <div className="bg-white/90 backdrop-blur-md rounded-3xl ring-1 ring-gray-900/5 p-5 pt-6 pb-5 sm:p-8 shadow-soft">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={step}
-              initial={{ opacity: 0, x: 16 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -16 }}
-              transition={{ duration: 0.22, ease: [0.2, 0.8, 0.2, 1] }}
-            >
-              {step === 1 && (
-                <StepServico
-                  selected={servicos}
-                  onToggle={toggleServico}
-                  onNext={next1}
-                  editMode={isEditing}
-                  onCancelEdit={cancelEdit}
-                />
-              )}
+        <div className="bg-white rounded-3xl ring-1 ring-gray-900/5 p-5 pt-6 pb-5 sm:p-8 shadow-soft">
+          {/* Só animação de entrada: esperar a saída deixava o cartão em branco */}
+          <div key={step} className="animate-etapa">
+            {step === 1 && (
+              <StepServico
+                selected={servicos}
+                onToggle={toggleServico}
+                onNext={next1}
+                editMode={isEditing}
+                onCancelEdit={cancelEdit}
+              />
+            )}
 
-              {step === 2 && (
-                <StepFuncionaria
-                  selected={funcionaria}
-                  onSelect={handleSelectFuncionaria}
-                  onNext={next2}
-                  onBack={isEditing ? cancelEdit : () => setStep(1)}
-                  editMode={isEditing}
-                  onCancelEdit={cancelEdit}
-                />
-              )}
+            {step === 2 && (
+              <StepFuncionaria
+                selected={funcionaria}
+                onSelect={handleSelectFuncionaria}
+                onNext={next2}
+                onBack={isEditing ? cancelEdit : () => setStep(1)}
+                editMode={isEditing}
+                onCancelEdit={cancelEdit}
+              />
+            )}
 
-              {step === 3 && (
-                <StepDataHora
-                  funcionariaId={funcionaria?.id}
-                  duracaoMin={duracaoTotal}
-                  reloadToken={availToken}
-                  selectedData={data}
-                  selectedHora={hora}
-                  onSelectData={setData}
-                  onSelectHora={setHora}
-                  onNext={next3}
-                  onBack={isEditing ? cancelEdit : () => setStep(2)}
-                  editMode={isEditing}
-                  onCancelEdit={cancelEdit}
-                />
-              )}
+            {step === 3 && (
+              <StepDataHora
+                funcionariaId={funcionaria?.id}
+                duracaoMin={duracaoTotal}
+                reloadToken={availToken}
+                selectedData={data}
+                selectedHora={hora}
+                onSelectData={setData}
+                onSelectHora={setHora}
+                onNext={next3}
+                onBack={isEditing ? cancelEdit : () => setStep(2)}
+                editMode={isEditing}
+                onCancelEdit={cancelEdit}
+              />
+            )}
 
-              {step === 4 && (
-                <StepDados
-                  nome={nome}
-                  setNome={setNome}
-                  phone={phone}
-                  setPhone={setPhone}
-                  onNext={next4}
-                  onBack={isEditing ? cancelEdit : () => setStep(3)}
-                  editMode={isEditing}
-                  onCancelEdit={cancelEdit}
-                />
-              )}
+            {step === 4 && (
+              <StepDados
+                nome={nome}
+                setNome={setNome}
+                phone={phone}
+                setPhone={setPhone}
+                onNext={next4}
+                onBack={isEditing ? cancelEdit : () => setStep(3)}
+                editMode={isEditing}
+                onCancelEdit={cancelEdit}
+              />
+            )}
 
-              {step === 5 && (
-                <Resumo
-                  servicos={servicos}
-                  funcionaria={funcionaria}
-                  data={data}
-                  hora={hora}
-                  nome={nome}
-                  phone={phone}
-                  onConfirm={handleConfirm}
-                  onEdit={goToEdit}
-                  loading={loading}
-                  error={error}
-                />
-              )}
-            </motion.div>
-          </AnimatePresence>
+            {step === 5 && (
+              <Resumo
+                servicos={servicos}
+                funcionaria={funcionaria}
+                data={data}
+                hora={hora}
+                nome={nome}
+                phone={phone}
+                onConfirm={handleConfirm}
+                onEdit={goToEdit}
+                loading={loading}
+                error={error}
+              />
+            )}
+          </div>
         </div>
       </div>
     </div>
