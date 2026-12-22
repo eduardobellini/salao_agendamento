@@ -11,11 +11,13 @@ export const HOURS = [
   '14:00', '15:00', '16:00', '17:00', '18:00',
 ]
 
+// Uma cor por profissional, em tons apagados que convivem com o vinho da marca.
+// As chaves são as gravadas no banco (coluna `funcionarias.cor`).
 export const COR_MAP = {
-  teal:   { bg: 'bg-teal-100',   text: 'text-teal-700',   border: 'border-teal-400',   dot: 'bg-teal-400'   },
-  pink:   { bg: 'bg-pink-100',   text: 'text-pink-700',   border: 'border-pink-400',   dot: 'bg-pink-400'   },
-  purple: { bg: 'bg-purple-100', text: 'text-purple-700', border: 'border-purple-400', dot: 'bg-purple-400' },
-  amber:  { bg: 'bg-amber-100',  text: 'text-amber-700',  border: 'border-amber-400',  dot: 'bg-amber-400'  },
+  teal:   { bg: 'bg-[#dde6df]', text: 'text-[#355141]', dot: 'bg-[#7d9a86]' }, // sálvia
+  pink:   { bg: 'bg-[#f6d9d5]', text: 'text-[#842635]', dot: 'bg-[#cf7f83]' }, // rosa seco
+  purple: { bg: 'bg-[#e7dce5]', text: 'text-[#5a3856]', dot: 'bg-[#9a7795]' }, // ameixa
+  amber:  { bg: 'bg-[#f3e4ca]', text: 'text-[#6e4b0d]', dot: 'bg-[#c39a4b]' }, // ocre
 }
 
 // Data da última revisão destes textos. Atualize à mão quando mudar o conteúdo

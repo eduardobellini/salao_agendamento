@@ -330,7 +330,7 @@ function ListaClientesDia({ agendamentos, isToday, mostrarProfissional, onSelect
               <p className="text-sm font-bold text-gray-900 tabular-nums leading-none">
                 {horaStr}
               </p>
-              <p className="text-[11px] text-gray-500 tabular-nums mt-1">
+              <p className="text-xs text-gray-500 tabular-nums mt-1">
                 {duracao} min
               </p>
             </div>
@@ -342,12 +342,12 @@ function ListaClientesDia({ agendamentos, isToday, mostrarProfissional, onSelect
                   {ag.cliente_nome}
                 </p>
                 {emAndamento && (
-                  <span className="text-[11px] font-semibold bg-brand-500 text-white px-2 py-0.5 rounded-full">
+                  <span className="text-xs font-semibold bg-brand-500 text-white px-2 py-0.5 rounded-full">
                     Agora
                   </span>
                 )}
                 {!emAndamento && visitas >= 2 && (
-                  <span className="text-[11px] font-medium bg-brand-50 text-brand-700 px-2 py-0.5 rounded-full">
+                  <span className="text-xs font-medium bg-brand-50 text-brand-700 px-2 py-0.5 rounded-full">
                     Cliente fiel
                   </span>
                 )}
@@ -375,13 +375,9 @@ function ListaClientesDia({ agendamentos, isToday, mostrarProfissional, onSelect
 
             {/* Valor */}
             <div className="text-right shrink-0">
-              <p className="font-sans text-lg font-semibold text-brand-700 tabular-nums leading-tight">
+              <p className="font-sans text-base font-semibold text-gray-900 tabular-nums leading-tight">
                 {formatBRL(valor)}
               </p>
-              <span className="text-[11px] text-gray-400 inline-flex items-center gap-0.5 mt-0.5">
-                Detalhes
-                <i className="ti ti-chevron-right text-xs" aria-hidden="true" />
-              </span>
             </div>
           </button>
         )
@@ -522,7 +518,7 @@ export function VisaoDia({
   return (
     <div className="space-y-5">
       {/* ── Escolha rápida do dia ── */}
-      <div className="bg-white rounded-2xl ring-1 ring-gray-900/5 p-3.5 shadow-soft">
+      <div className="bg-white rounded-2xl p-3.5 shadow-soft">
         <div className="flex items-center justify-between gap-2 mb-3">
           <button
             type="button"
@@ -535,7 +531,7 @@ export function VisaoDia({
           </button>
 
           <div className="text-center min-w-0 flex-1">
-            <p className="font-display text-lg font-normal text-gray-900 truncate">
+            <p className="font-display text-xl font-normal text-gray-900 truncate">
               {tituloData}
             </p>
           </div>
@@ -598,16 +594,13 @@ export function VisaoDia({
       {loadingDia ? (
         <Carregando className="!py-0 h-44">Carregando o dia…</Carregando>
       ) : (
-        <div className="bg-gradient-to-br from-brand-600 to-brand-800 text-white rounded-3xl p-6 shadow-float">
+        <div className="bg-brand-500 text-white rounded-3xl p-6 shadow-float">
           <div className="flex items-start justify-between gap-3">
             <div>
               <p className="text-brand-100 text-sm font-medium">{rotuloGanho}</p>
               <p className="font-sans text-4xl sm:text-[2.75rem] leading-none font-semibold tracking-tight tabular-nums mt-2">
                 {formatBRL(totalExibido)}
               </p>
-            </div>
-            <div className="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center shrink-0">
-              <i className="ti ti-cash text-2xl text-white" aria-hidden="true" />
             </div>
           </div>
 
@@ -618,25 +611,25 @@ export function VisaoDia({
               {agendamentosFiltrados.length === 1 ? 'cliente marcada' : 'clientes marcadas'}
             </span>
             {filtroProf === 'todas' && resumoSalao.totalServicos > 0 && (
-              <span>· {resumoSalao.totalServicos} serviços no total</span>
+              <span>{resumoSalao.totalServicos} serviços no total</span>
             )}
             {canceladosDia > 0 && filtroProf === 'todas' && (
-              <span>· {canceladosDia} {canceladosDia === 1 ? 'desmarcado' : 'desmarcados'}</span>
+              <span>{canceladosDia} {canceladosDia === 1 ? 'desmarcado' : 'desmarcados'}</span>
             )}
           </div>
 
           {/* Se hoje e salão todo: mostra quanto já foi atendido e quanto falta entrar */}
           {isToday && filtroProf === 'todas' && agendamentosDia.length > 0 && (
-            <div className="grid grid-cols-2 gap-2.5 mt-5 pt-4 border-t border-white/15">
-              <div className="bg-white/10 rounded-2xl px-3.5 py-2.5">
+            <div className="grid grid-cols-2 divide-x divide-white/20 mt-5 pt-4 border-t border-white/20">
+              <div className="first:pr-4 last:pl-4">
                 <p className="text-xs text-brand-100">Já atendido hoje</p>
-                <p className="font-semibold text-base tabular-nums mt-0.5">
+                <p className="font-semibold text-lg tabular-nums mt-0.5">
                   {formatBRL(resumoSalao.jaEntrou)}
                 </p>
               </div>
-              <div className="bg-white/10 rounded-2xl px-3.5 py-2.5">
+              <div className="first:pr-4 last:pl-4">
                 <p className="text-xs text-brand-100">Ainda vai entrar hoje</p>
-                <p className="font-semibold text-base tabular-nums mt-0.5">
+                <p className="font-semibold text-lg tabular-nums mt-0.5">
                   {formatBRL(resumoSalao.faltaEntrar)}
                 </p>
               </div>
@@ -674,7 +667,7 @@ export function VisaoDia({
               aria-pressed={filtroProf === 'todas'}
               className={`px-4 py-2.5 rounded-2xl text-left shrink-0 transition-all active:scale-95
                 ${filtroProf === 'todas'
-                  ? 'bg-gray-900 text-white shadow-soft'
+                  ? 'bg-brand-900 text-white'
                   : 'bg-white text-gray-700 ring-1 ring-inset ring-gray-200 hover:ring-gray-300'
                 }`}
             >
@@ -682,7 +675,7 @@ export function VisaoDia({
               <p className="text-sm font-bold tabular-nums mt-0.5">
                 {formatBRL(resumoSalao.total)}
               </p>
-              <p className="text-[11px] opacity-75 tabular-nums">
+              <p className="text-xs opacity-75 tabular-nums">
                 {agendamentosDia.length} {agendamentosDia.length === 1 ? 'cliente' : 'clientes'}
               </p>
             </button>
@@ -699,7 +692,7 @@ export function VisaoDia({
                   aria-pressed={active}
                   className={`px-4 py-2.5 rounded-2xl text-left shrink-0 transition-all active:scale-95
                     ${active
-                      ? 'bg-gray-900 text-white shadow-soft'
+                      ? 'bg-brand-900 text-white'
                       : 'bg-white text-gray-700 ring-1 ring-inset ring-gray-200 hover:ring-gray-300'
                     }`}
                 >
@@ -713,7 +706,7 @@ export function VisaoDia({
                   <p className="text-sm font-bold tabular-nums mt-0.5">
                     {formatBRL(info.total)}
                   </p>
-                  <p className="text-[11px] opacity-75 tabular-nums">
+                  <p className="text-xs opacity-75 tabular-nums">
                     {info.qtd} {info.qtd === 1 ? 'cliente' : 'clientes'}
                   </p>
                 </button>

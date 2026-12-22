@@ -1,15 +1,12 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useServicos, useFuncionarias, useHorariosOcupados } from '../../hooks/useAgendamento'
 import { HOURS, DAYS, MONTHS, COR_MAP } from '../../lib/constants'
 import {
   BtnPrimary,
-  BtnBack,
   SectionLabel,
   EditBanner,
   ErrorBox,
-  PageTitle,
   Skeleton,
-  SkeletonList,
 } from '../shared/UI'
 
 // ─── Utilitários ────────────────────────────────────────────────────────────
@@ -40,19 +37,64 @@ function formatPrice(val) {
   return `R$ ${Number(val).toFixed(2).replace('.', ',')}`
 }
 
-// Rodapé de ações comum a todas as etapas
-function StepActions({ onNext, onBack, disabled, editMode }) {
+// Barra de ações comum a todas as etapas. Fica presa acima da navegação, para o
+// botão (e o total) estarem sempre à vista, sem precisar rolar até o fim.
+function StepActions({ onNext, onBack, disabled, editMode, children }) {
   return (
-    <div className="flex flex-col gap-1.5">
-      <BtnPrimary onClick={onNext} disabled={disabled}>
-        {editMode ? 'Salvar e voltar ao resumo' : 'Continuar'}
-        {!editMode && <i className="ti ti-arrow-right text-sm" aria-hidden="true" />}
-      </BtnPrimary>
+    <div
+      className="sticky z-10 bottom-[calc(60px+env(safe-area-inset-bottom))] sm:bottom-0 -mx-5 sm:-mx-8
+        px-5 sm:px-8 py-3 bg-white border-t border-gray-200 rounded-b-3xl flex items-center gap-3"
+    >
       {onBack && (
-        <BtnBack onClick={onBack}>
-          {editMode ? 'Cancelar edição' : 'Voltar'}
-        </BtnBack>
+        <button
+          type="button"
+          onClick={onBack}
+          aria-label={editMode ? 'Cancelar edição' : 'Voltar'}
+          className="w-12 h-12 shrink-0 rounded-2xl ring-1 ring-inset ring-gray-200 text-gray-600
+            hover:bg-gray-100 hover:text-gray-900 active:scale-95 transition flex items-center justify-center"
+        >
+          <i className="ti ti-arrow-left text-lg" aria-hidden="true" />
+        </button>
       )}
+      {children}
+      <BtnPrimary onClick={onNext} disabled={disabled} className="flex-1 min-h-[48px] !px-4">
+        {editMode ? 'Salvar alteração' : 'Continuar'}
+        {!editMode && <i className="ti ti-arrow-right text-sm max-[359px]:hidden" aria-hidden="true" />}
+      </BtnPrimary>
+    </div>
+  )
+}
+
+// Linha de escolha (serviço ou profissional): ocupa a largura toda da folha
+function LinhaOpcao({ sel, onClick, children }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={sel}
+      className={`w-full flex items-center gap-3.5 px-5 sm:px-8 py-3 min-h-[64px] text-left
+        transition-colors duration-150 focus-visible:-outline-offset-4
+        ${sel ? 'bg-brand-50' : 'hover:bg-gray-50 active:bg-gray-100'}`}
+    >
+      {children}
+    </button>
+  )
+}
+
+const LISTA = '-mx-5 sm:-mx-8 divide-y divide-gray-100'
+
+function ListaCarregando({ linhas, rotulo }) {
+  return (
+    <div role="status" aria-label={rotulo} className={LISTA}>
+      {Array.from({ length: linhas }, (_, i) => (
+        <div key={i} className="flex items-center gap-3.5 px-5 sm:px-8 h-16">
+          <Skeleton className="w-10 h-10 shrink-0" />
+          <div className="flex-1 space-y-2">
+            <Skeleton className="h-3.5 w-2/5" />
+            <Skeleton className="h-3 w-1/4" />
+          </div>
+        </div>
+      ))}
     </div>
   )
 }
@@ -71,83 +113,55 @@ export function StepServico({ selected, onToggle, onNext, editMode, onCancelEdit
     <div>
       {editMode && <EditBanner onCancel={onCancelEdit} />}
 
-      <PageTitle
-        title="Quais serviços?"
-        subtitle="Escolha um ou mais. Você pode combinar, por exemplo, corte e escova."
-      />
 
       <ErrorBox className="mb-4" onRetry={() => window.location.reload()}>
         {error && 'Não foi possível carregar os serviços.'}
       </ErrorBox>
 
       {loading ? (
-        <SkeletonList count={8} className="flex flex-col gap-2.5 mb-6" itemClassName="h-[72px] rounded-2xl" />
+        <ListaCarregando linhas={8} rotulo="Carregando os serviços" />
       ) : (
-        <div className="flex flex-col gap-2.5 mb-6">
+        <div className={LISTA}>
           {servicos.map(s => {
             const sel = isSel(s.id)
             return (
-              <button
-                key={s.id}
-                onClick={() => onToggle(s)}
-                aria-pressed={sel}
-                className={`group flex items-center gap-4 p-3.5 pr-4 rounded-2xl text-left
-                  transition duration-150 active:scale-[0.985]
-                  ${sel
-                    ? 'bg-brand-50 ring-2 ring-inset ring-brand-500'
-                    : 'bg-white ring-1 ring-inset ring-gray-200 hover:ring-gray-300 hover:bg-gray-50'
-                  }`}
-              >
-                <div
-                  className={`w-11 h-11 rounded-xl flex items-center justify-center text-xl shrink-0
-                    transition-colors duration-150
-                    ${sel ? 'bg-brand-500 text-white' : 'bg-gray-100 text-gray-600 group-hover:bg-white'}`}
+              <LinhaOpcao key={s.id} sel={sel} onClick={() => onToggle(s)}>
+                <span
+                  className={`w-10 h-10 rounded-xl flex max-[359px]:hidden items-center justify-center text-xl shrink-0
+                    transition-colors duration-150 ${sel ? 'bg-brand-500 text-white' : 'bg-gray-100 text-brand-600'}`}
                 >
                   <i className={`ti ti-${s.icone}`} aria-hidden="true" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="font-semibold text-gray-900 leading-tight">{s.nome}</p>
-                  <p className="text-sm text-gray-500 mt-0.5 tabular-nums">{s.duracao_min} min</p>
-                </div>
-                <p className="font-semibold text-gray-900 text-sm whitespace-nowrap shrink-0 tabular-nums">
+                </span>
+                <span className="flex-1 min-w-0">
+                  <span className="block font-semibold text-gray-900 leading-tight">{s.nome}</span>
+                  <span className="block text-sm text-gray-500 mt-0.5 tabular-nums">{s.duracao_min} min</span>
+                </span>
+                <span className="text-[15px] text-gray-900 whitespace-nowrap shrink-0 tabular-nums">
                   {formatPrice(s.preco)}
-                </p>
-                <div
+                </span>
+                <span
                   aria-hidden="true"
-                  className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0
-                    transition duration-150
-                    ${sel
-                      ? 'bg-brand-500 text-white scale-100'
-                      : 'ring-1 ring-inset ring-gray-300 bg-white'
-                    }`}
+                  className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 transition-colors duration-150
+                    ${sel ? 'bg-brand-500 text-white' : 'ring-1 ring-inset ring-gray-300 bg-white'}`}
                 >
                   {sel && <i className="ti ti-check text-sm" />}
-                </div>
-              </button>
+                </span>
+              </LinhaOpcao>
             )
           })}
         </div>
       )}
 
-      {/* Resumo da seleção */}
-      {selecionados.length > 0 && (
-        <div
-          aria-live="polite"
-          className="flex items-center justify-between bg-gray-100 rounded-xl px-4 py-3 mb-4 text-sm"
-        >
-          <span className="text-gray-600 tabular-nums">
-            {selecionados.length} {selecionados.length === 1 ? 'serviço' : 'serviços'}
-            {duracaoTotal > 0 && <span className="text-gray-500"> · {duracaoTotal} min</span>}
-          </span>
-          <span className="font-semibold text-gray-900 tabular-nums">{formatPrice(total)}</span>
-        </div>
-      )}
-
-      <StepActions
-        onNext={onNext}
-        disabled={selecionados.length === 0}
-        editMode={editMode}
-      />
+      <StepActions onNext={onNext} disabled={selecionados.length === 0} editMode={editMode}>
+        {selecionados.length > 0 && (
+          <div aria-live="polite" className="shrink-0 tabular-nums leading-tight pr-1">
+            <p className="text-lg font-semibold text-gray-900">{formatPrice(total)}</p>
+            <p className="text-xs text-gray-500 mt-0.5">
+              {selecionados.length} {selecionados.length === 1 ? 'serviço' : 'serviços'} · {duracaoTotal} min
+            </p>
+          </div>
+        )}
+      </StepActions>
     </div>
   )
 }
@@ -168,47 +182,40 @@ export function StepFuncionaria({
     <div>
       {editMode && <EditBanner onCancel={onCancelEdit} />}
 
-      <PageTitle title="Com quem?" subtitle="Escolha a profissional que vai te atender." />
 
       <ErrorBox className="mb-4" onRetry={() => window.location.reload()}>
         {error && 'Não foi possível carregar as profissionais.'}
       </ErrorBox>
 
       {loading ? (
-        <SkeletonList count={4} className="grid grid-cols-2 gap-2.5 mb-6" itemClassName="h-[148px] rounded-2xl" />
+        <ListaCarregando linhas={4} rotulo="Carregando as profissionais" />
       ) : (
-        <div className="grid grid-cols-2 gap-2.5 mb-6">
+        <div className={LISTA}>
           {funcionarias.map(f => {
             const cor = COR_MAP[f.cor] ?? COR_MAP.teal
             const sel = selected?.id === f.id
             return (
-              <button
-                key={f.id}
-                onClick={() => onSelect(f)}
-                aria-pressed={sel}
-                className={`p-4 pt-5 rounded-2xl text-center relative transition duration-150
-                  active:scale-[0.98]
-                  ${sel
-                    ? 'bg-brand-50 ring-2 ring-inset ring-brand-500'
-                    : 'bg-white ring-1 ring-inset ring-gray-200 hover:ring-gray-300 hover:bg-gray-50'
-                  }`}
-              >
-                {sel && (
-                  <i
-                    className="ti ti-circle-check-filled text-brand-500 absolute top-2.5 right-2.5 text-lg"
-                    aria-hidden="true"
-                  />
-                )}
-                <div
-                  className={`w-14 h-14 rounded-2xl flex items-center justify-center
-                    font-display text-xl font-normal mx-auto mb-3 transition-colors duration-150
+              <LinhaOpcao key={f.id} sel={sel} onClick={() => onSelect(f)}>
+                <span
+                  className={`w-14 h-14 my-1 rounded-2xl flex items-center justify-center shrink-0
+                    font-display text-xl transition-colors duration-150
                     ${sel ? 'bg-brand-500 text-white' : `${cor.bg} ${cor.text}`}`}
+                  aria-hidden="true"
                 >
                   {f.initials}
-                </div>
-                <p className="font-semibold text-gray-900 text-sm leading-tight">{f.nome}</p>
-                <p className="text-xs text-gray-500 mt-1 leading-snug">{f.especialidade}</p>
-              </button>
+                </span>
+                <span className="flex-1 min-w-0">
+                  <span className="block font-semibold text-gray-900 leading-tight">{f.nome}</span>
+                  <span className="block text-sm text-gray-500 mt-0.5">{f.especialidade}</span>
+                </span>
+                <span
+                  aria-hidden="true"
+                  className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 transition-colors duration-150
+                    ${sel ? 'bg-brand-500 text-white' : 'ring-1 ring-inset ring-gray-300 bg-white'}`}
+                >
+                  {sel && <i className="ti ti-check text-sm" />}
+                </span>
+              </LinhaOpcao>
             )
           })}
         </div>
@@ -220,6 +227,20 @@ export function StepFuncionaria({
 }
 
 // ─── Step 3: Data e Horário ─────────────────────────────────────────────────
+
+const PERIODOS = [
+  { nome: 'Manhã', horas: HOURS.filter(h => h < '12:00') },
+  { nome: 'Tarde', horas: HOURS.filter(h => h >= '12:00') },
+].filter(p => p.horas.length > 0)
+
+function Periodo({ nome, children }) {
+  return (
+    <div>
+      <h3 className="text-sm text-gray-500 mb-1.5">{nome}</h3>
+      <div className="grid grid-cols-4 gap-2">{children}</div>
+    </div>
+  )
+}
 
 export function StepDataHora({
   funcionariaId,
@@ -262,7 +283,19 @@ export function StepDataHora({
     else setCalMonth(m => m + 1)
   }
 
+  // Ao tocar em um dia, traz os horários para a tela: em celulares pequenos eles
+  // ficavam escondidos abaixo do calendário.
+  const horariosRef = useRef(null)
+  const tocouNoDia = useRef(false)
+  useEffect(() => {
+    if (!tocouNoDia.current) return
+    tocouNoDia.current = false
+    const calmo = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    horariosRef.current?.scrollIntoView({ block: 'nearest', behavior: calmo ? 'auto' : 'smooth' })
+  }, [selectedData])
+
   function handleSelectData(iso) {
+    tocouNoDia.current = true
     onSelectData(iso)
     onSelectHora(null)
   }
@@ -271,11 +304,10 @@ export function StepDataHora({
     <div>
       {editMode && <EditBanner onCancel={onCancelEdit} />}
 
-      <PageTitle title="Quando fica bom?" subtitle="Escolha o dia e depois um horário livre." />
 
       {/* Navegação de mês */}
-      <div className="flex items-center justify-between mb-3">
-        <h2 className="font-display text-lg font-normal tracking-tight text-gray-900" aria-live="polite">
+      <div className="flex items-center justify-between pt-3 mb-2">
+        <h2 className="font-display text-xl font-normal tracking-tight text-gray-900" aria-live="polite">
           {MONTHS[calMonth]} <span className="text-gray-400 tabular-nums">{calYear}</span>
         </h2>
         <div className="flex gap-1">
@@ -301,14 +333,14 @@ export function StepDataHora({
       {/* Cabeçalho dias da semana */}
       <div className="grid grid-cols-7 gap-1 mb-1" aria-hidden="true">
         {DAYS.map(d => (
-          <div key={d} className="text-center text-[11px] font-medium text-gray-400 py-1">
+          <div key={d} className="text-center text-xs text-gray-500 py-1">
             {d}
           </div>
         ))}
       </div>
 
       {/* Grade de dias */}
-      <div className="grid grid-cols-7 gap-1 mb-7">
+      <div className="grid grid-cols-7 gap-1 mb-6">
         {cells.map((d, i) => {
           if (!d) return <div key={`e-${i}`} />
           const disabled = d.getDay() === 0 || d < hoje
@@ -322,13 +354,13 @@ export function StepDataHora({
               onClick={() => handleSelectData(iso)}
               aria-pressed={sel}
               aria-label={`${DAYS[d.getDay()]}, ${d.getDate()} de ${MONTHS[d.getMonth()]}`}
-              className={`relative min-h-[44px] rounded-xl transition duration-150 text-sm font-medium
+              className={`relative min-h-[44px] rounded-xl transition duration-150 text-[15px]
                 tabular-nums active:scale-95
                 ${disabled
                   ? 'text-gray-300 cursor-not-allowed'
                   : sel
-                  ? 'bg-brand-500 text-white shadow-brand'
-                  : 'bg-white text-gray-800 ring-1 ring-inset ring-gray-200 hover:ring-brand-300 hover:bg-brand-50'
+                  ? 'bg-brand-500 text-white font-semibold'
+                  : 'bg-brand-50 text-gray-900 font-semibold hover:bg-brand-200'
                 }`}
             >
               {d.getDate()}
@@ -345,10 +377,10 @@ export function StepDataHora({
       </div>
 
       {selectedData ? (
-        <div className="mb-6">
+        <div ref={horariosRef} className="mb-6 scroll-mt-20 scroll-mb-40">
           <SectionLabel>Horários livres</SectionLabel>
           {duracaoMin > 60 && (
-            <p className="text-sm text-gray-500 -mt-1.5 mb-3">
+            <p className="text-sm text-gray-500 -mt-1.5 mb-4">
               Seu atendimento leva cerca de {Math.floor(duracaoMin / 60)}h
               {duracaoMin % 60 ? `${duracaoMin % 60}` : ''}, então só mostramos
               horários com tempo livre suficiente.
@@ -357,8 +389,12 @@ export function StepDataHora({
           <ErrorBox className="mb-4" onRetry={refetch}>{errSlots}</ErrorBox>
           {errSlots ? null : loadingSlots ? (
             // Mesmo tamanho da grade real, para nada pular quando os horários chegam
-            <div role="status" aria-label="Buscando horários livres" className="grid grid-cols-3 gap-2">
-              {HOURS.map(h => <Skeleton key={h} className="h-12 !rounded-xl" />)}
+            <div role="status" aria-label="Buscando horários livres" className="space-y-4">
+              {PERIODOS.map(p => (
+                <Periodo key={p.nome} nome={p.nome}>
+                  {p.horas.map(h => <Skeleton key={h} className="h-12 !rounded-xl" />)}
+                </Periodo>
+              ))}
             </div>
           ) : semHorarios ? (
             <div className="bg-gray-100 rounded-xl px-4 py-5 text-center">
@@ -366,28 +402,33 @@ export function StepDataHora({
               <p className="text-sm text-gray-500 mt-0.5">Tente outro dia ou outra profissional.</p>
             </div>
           ) : (
-            <div className="grid grid-cols-3 gap-2">
-              {slots.map(({ h, disabled }) => {
-                const sel = selectedHora === h
-                return (
-                  <button
-                    key={h}
-                    disabled={disabled}
-                    onClick={() => onSelectHora(h)}
-                    aria-pressed={sel}
-                    className={`min-h-[48px] rounded-xl text-sm font-medium transition duration-150
-                      tabular-nums active:scale-95
-                      ${disabled
-                        ? 'text-gray-300 line-through decoration-gray-300 cursor-not-allowed bg-gray-100/60'
-                        : sel
-                        ? 'bg-brand-500 text-white shadow-brand'
-                        : 'bg-white text-gray-800 ring-1 ring-inset ring-gray-200 hover:ring-brand-300 hover:bg-brand-50'
-                      }`}
-                  >
-                    {h}
-                  </button>
-                )
-              })}
+            <div className="space-y-4">
+              {PERIODOS.map(p => (
+                <Periodo key={p.nome} nome={p.nome}>
+                  {slots.filter(x => p.horas.includes(x.h)).map(({ h, disabled }) => {
+                    const sel = selectedHora === h
+                    return (
+                      <button
+                        key={h}
+                        type="button"
+                        disabled={disabled}
+                        onClick={() => onSelectHora(h)}
+                        aria-pressed={sel}
+                        className={`min-h-[48px] rounded-xl text-[15px] transition duration-150
+                          tabular-nums active:scale-95
+                          ${disabled
+                            ? 'text-gray-300 line-through cursor-not-allowed'
+                            : sel
+                            ? 'bg-brand-500 text-white font-semibold'
+                            : 'bg-brand-50 text-gray-900 font-semibold hover:bg-brand-200'
+                          }`}
+                      >
+                        {h}
+                      </button>
+                    )
+                  })}
+                </Periodo>
+              ))}
             </div>
           )}
         </div>
@@ -451,12 +492,8 @@ export function StepDados({
     <div>
       {editMode && <EditBanner onCancel={onCancelEdit} />}
 
-      <PageTitle
-        title="Quase lá"
-        subtitle="Usamos seu WhatsApp só para falar sobre este horário."
-      />
 
-      <div className="flex flex-col gap-4 mb-6">
+      <div className="flex flex-col gap-5 pt-3 pb-7">
         <div>
           <label htmlFor="cliente-nome" className="text-sm font-medium text-gray-700 block mb-1.5">
             Nome completo

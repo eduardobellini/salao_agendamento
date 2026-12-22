@@ -1,11 +1,18 @@
 import { useState, useEffect, useLayoutEffect, useRef } from 'react'
 import { StepServico, StepFuncionaria, StepDataHora, StepDados } from '../components/cliente/Steps'
 import { Resumo } from '../components/cliente/Resumo'
-import { StepIndicator, BtnPrimary } from '../components/shared/UI'
+import { StepIndicator, BtnPrimary, Folha, Topo } from '../components/shared/UI'
 import { adiantarFuncionarias, criarAgendamento, somaDuracao } from '../hooks/useAgendamento'
 import { DAYS, MONTHS } from '../lib/constants'
 
 const TOTAL = 5
+const TITULOS = [
+  ['Quais serviços?', 'Escolha um ou mais. Você pode combinar, por exemplo, corte e escova.'],
+  ['Com quem?', 'Escolha a profissional que vai te atender.'],
+  ['Quando fica bom?', 'Escolha o dia e depois um horário livre.'],
+  ['Quase lá', 'Usamos seu WhatsApp só para falar sobre este horário.'],
+  ['Confira sua reserva', 'Toque em “Alterar” para ajustar qualquer item.'],
+]
 const STEP_LABELS = ['Serviços', 'Profissional', 'Data e horário', 'Seus dados', 'Confirmação']
 
 function formatDateBR(iso) {
@@ -148,40 +155,25 @@ export default function AgendamentoPage({ active = true }) {
 
   if (success) {
     return (
-      <div className="min-h-[calc(100svh-57px)] flex items-center justify-center px-4 pt-8 pb-12">
-        <div
-          role="status"
-          className="animate-pop bg-white rounded-3xl ring-1 ring-gray-900/5 p-8 max-w-sm w-full text-center shadow-float"
-        >
-          <div className="w-16 h-16 bg-brand-500 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-brand"
-          >
-            <i className="ti ti-check text-3xl text-white" aria-hidden="true" />
-          </div>
-          <h2 className="font-display text-[1.75rem] leading-tight font-normal tracking-tight text-gray-900 mb-2">
-            Horário reservado
-          </h2>
-          <p className="text-gray-500 text-[15px] mb-6">Te esperamos no salão.</p>
-
-          <div className="bg-gray-50 rounded-2xl p-4 text-left text-sm space-y-2.5 mb-7">
-            <div className="flex items-start gap-2.5">
-              <i className="ti ti-calendar-event text-gray-400 mt-0.5" aria-hidden="true" />
-              <p className="text-gray-900 font-semibold tabular-nums">
-                {formatDateBR(data)} às {hora}
-              </p>
-            </div>
-            <div className="flex items-start gap-2.5">
-              <i className="ti ti-scissors text-gray-400 mt-0.5" aria-hidden="true" />
-              <p className="text-gray-600">
-                {servicos.map(s => s.nome).join(', ')} com{' '}
-                <span className="font-medium text-gray-900">{funcionaria?.nome}</span>
-              </p>
-            </div>
-          </div>
-
-          <BtnPrimary onClick={reset}>Fazer outro agendamento</BtnPrimary>
-          <p className="text-xs text-gray-500 mt-4">
-            Para ver ou cancelar, use a aba “Meus horários”.
-          </p>
+      <div role="status">
+        <Topo title="Horário reservado" subtitle="Te esperamos no salão.">
+          <span className="animate-pop w-14 h-14 mb-5 rounded-full bg-petal-300 text-brand-900 flex items-center justify-center">
+            <i className="ti ti-check text-3xl" aria-hidden="true" />
+          </span>
+        </Topo>
+        <div className="max-w-lg mx-auto px-3 sm:px-0 -mt-10 pb-8">
+          <Folha className="animate-surgir pt-6 pb-6">
+            <p className="font-display text-2xl leading-tight text-gray-900 tabular-nums">{formatDateBR(data)}</p>
+            <p className="font-display text-2xl leading-tight text-brand-500 tabular-nums mt-0.5">às {hora}</p>
+            <p className="text-gray-600 mt-4 pt-4 border-t border-gray-200 mb-7">
+              {servicos.map(s => s.nome).join(', ')} com{' '}
+              <span className="font-semibold text-gray-900">{funcionaria?.nome}</span>
+            </p>
+            <BtnPrimary onClick={reset}>Fazer outro agendamento</BtnPrimary>
+            <p className="text-sm text-gray-500 mt-4 text-center">
+              Para ver ou cancelar, use a aba “Meus horários”.
+            </p>
+          </Folha>
         </div>
       </div>
     )
@@ -190,11 +182,13 @@ export default function AgendamentoPage({ active = true }) {
   // ── Fluxo principal ──────────────────────────────────────────────────────
 
   return (
-    <div className="min-h-[calc(100svh-57px)] pt-6 pb-12 sm:pt-10 px-4">
-      <div className="max-w-lg mx-auto">
+    <div>
+      <Topo title={TITULOS[step - 1][0]} subtitle={TITULOS[step - 1][1]} chave={step}>
         <StepIndicator current={step} total={TOTAL} labels={STEP_LABELS} />
+      </Topo>
 
-        <div className="bg-white rounded-3xl ring-1 ring-gray-900/5 p-5 pt-6 pb-5 sm:p-8 shadow-soft">
+      <div className="max-w-lg mx-auto px-3 sm:px-0 -mt-10 pb-8">
+        <Folha className="pt-2">
           {/* Só animação de entrada: esperar a saída deixava o cartão em branco */}
           <div key={step} className="animate-etapa">
             {step === 1 && (
@@ -262,7 +256,7 @@ export default function AgendamentoPage({ active = true }) {
               />
             )}
           </div>
-        </div>
+        </Folha>
       </div>
     </div>
   )

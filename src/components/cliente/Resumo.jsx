@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { DAYS, MONTHS, COR_MAP, PRIVACY_TEXT, TERMS_TEXT } from '../../lib/constants'
-import { BtnPrimary, Modal, PageTitle, ErrorBox } from '../shared/UI'
+import { BtnPrimary, Modal, ErrorBox } from '../shared/UI'
 
 // ─── Utilitários ────────────────────────────────────────────────────────────
 
@@ -52,7 +52,7 @@ function EditButton({ onClick, label }) {
 
 function DetalheItem({ icon, avatar, label, children, onEdit, editLabel }) {
   return (
-    <div className="flex items-start gap-3 px-4 py-3.5">
+    <div className="flex items-start gap-3 py-3.5">
       {avatar ?? (
         <div className="w-9 h-9 bg-gray-100 rounded-xl flex items-center justify-center shrink-0">
           <i className={`ti ti-${icon} text-gray-600`} aria-hidden="true" />
@@ -70,8 +70,8 @@ function DetalheItem({ icon, avatar, label, children, onEdit, editLabel }) {
 function Grupo({ titulo, children, className = '' }) {
   return (
     <section className={className}>
-      <h2 className="text-sm font-semibold text-gray-700 mb-2 px-1">{titulo}</h2>
-      <div className="bg-white ring-1 ring-inset ring-gray-200 rounded-2xl overflow-hidden divide-y divide-gray-100">
+      <h2 className="font-display text-lg text-gray-900 mb-1">{titulo}</h2>
+      <div className="divide-y divide-gray-200 border-y border-gray-200">
         {children}
       </div>
     </section>
@@ -128,14 +128,12 @@ export function Resumo({
   const linkCls = 'text-brand-600 underline underline-offset-2 decoration-brand-300 font-medium hover:text-brand-700'
 
   return (
-    <div>
-      <PageTitle title="Confira sua reserva" subtitle="Toque em “Alterar” para ajustar qualquer item." />
-
+    <div className="pt-3 pb-5">
       {/* ── Destaque: quando ── */}
       <div className="flex items-start justify-between gap-3 bg-brand-50 rounded-2xl px-4 py-4 mb-5">
         <div>
           <p className="text-xs font-medium text-brand-700 mb-1">Data e horário</p>
-          <p className="font-display text-xl font-normal tracking-tight text-gray-900 leading-tight">
+          <p className="font-display text-2xl font-normal text-gray-900 leading-tight">
             {formatDate(data)}
           </p>
           <p className="text-sm text-gray-600 mt-0.5 tabular-nums">
@@ -180,7 +178,7 @@ export function Resumo({
           <p className="text-xs text-gray-500">{funcionaria?.especialidade}</p>
         </DetalheItem>
 
-        <div className="flex items-baseline justify-between px-4 py-3.5 bg-gray-50">
+        <div className="flex items-baseline justify-between py-3.5">
           <p className="text-sm text-gray-600 font-medium">Total estimado</p>
           <p className="font-sans text-2xl font-semibold tracking-tight text-gray-900 tabular-nums">
             {formatPrice(total)}

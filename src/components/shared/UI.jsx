@@ -1,28 +1,29 @@
 import { useEffect, useId } from 'react'
+import emblema from '../../assets/emblema.svg'
 
 export function StepIndicator({ current, total, labels = [] }) {
   return (
     <div
-      className="mb-5"
+      className="mb-6"
       role="progressbar"
       aria-valuemin={1}
       aria-valuemax={total}
       aria-valuenow={current}
       aria-valuetext={`Etapa ${current} de ${total}${labels[current - 1] ? `: ${labels[current - 1]}` : ''}`}
     >
-      <div className="flex items-baseline justify-between mb-2.5 px-1">
-        <span className="text-xs font-medium text-gray-500 tabular-nums">
+      <div className="flex items-baseline justify-between mb-2.5">
+        <span className="text-xs font-medium text-petal-400 tabular-nums">
           Etapa {current} de {total}
         </span>
         {labels[current - 1] && (
-          <span className="text-xs font-semibold text-brand-700">{labels[current - 1]}</span>
+          <span className="text-xs font-semibold text-petal-200">{labels[current - 1]}</span>
         )}
       </div>
       <div className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${total}, minmax(0, 1fr))` }}>
         {Array.from({ length: total }, (_, i) => (
-          <div key={i} className="h-1 rounded-full bg-gray-200/80 overflow-hidden">
+          <div key={i} className="h-1 rounded-full bg-white/15 overflow-hidden">
             <div
-              className={`h-full rounded-full bg-brand-500 origin-left transition-transform duration-500 ease-out
+              className={`h-full rounded-full bg-petal-300 origin-left transition-transform duration-500 ease-out
                 ${i + 1 <= current ? 'scale-x-100' : 'scale-x-0'}`}
             />
           </div>
@@ -32,14 +33,37 @@ export function StepIndicator({ current, total, labels = [] }) {
   )
 }
 
-export function PageTitle({ title, subtitle }) {
+// Faixa de abertura de cada tela: continua o cabeçalho e traz o emblema do Studio.
+// O conteúdo vem logo abaixo em uma <Folha>, que sobe por cima da faixa.
+export function Topo({ title, subtitle, acoes, children, largura = 'max-w-lg', chave }) {
   return (
-    <header className="mb-6">
-      <h1 className="font-display text-[1.75rem] leading-[1.15] font-normal tracking-tight text-gray-900">
-        {title}
-      </h1>
-      {subtitle && <p className="text-gray-500 text-[15px] mt-1.5 max-w-[42ch]">{subtitle}</p>}
+    <header className="relative overflow-hidden bg-brand-900 text-gray-50 px-4 pt-4 pb-16 sm:pt-8 sm:pb-20">
+      <img
+        src={emblema}
+        alt=""
+        className="pointer-events-none absolute -right-10 top-3 w-64 opacity-[0.07] sm:right-[8%] sm:w-96"
+      />
+      <div className={`relative mx-auto ${largura}`}>
+        {children}
+        <div key={chave} className={`flex items-start justify-between gap-4 ${chave ? 'animate-etapa' : ''}`}>
+          <div>
+            <h1 className="font-display text-[2rem] sm:text-[2.5rem] leading-[1.1] font-normal">{title}</h1>
+            {subtitle && (
+              <p className="text-petal-400 text-[15px] leading-snug mt-2 max-w-[42ch]">{subtitle}</p>
+            )}
+          </div>
+          {acoes}
+        </div>
+      </div>
     </header>
+  )
+}
+
+export function Folha({ children, className = '' }) {
+  return (
+    <div className={`relative bg-white rounded-3xl shadow-soft px-5 sm:px-8 ${className}`}>
+      {children}
+    </div>
   )
 }
 
@@ -78,21 +102,6 @@ export function BtnPrimary({ children, onClick, disabled, loading, className = '
         flex items-center justify-center gap-2 ${className}`}
     >
       {loading ? <Spinner size="sm" color="white" /> : children}
-    </button>
-  )
-}
-
-// Ação secundária em estilo de link — reduz o peso visual ao lado do botão principal
-export function BtnBack({ children, onClick }) {
-  return (
-    <button
-      onClick={onClick}
-      className="w-full text-gray-500 font-medium py-2.5 px-6 rounded-xl
-        hover:text-gray-900 hover:bg-gray-100 active:scale-[0.98] transition duration-150
-        flex items-center justify-center gap-1.5 text-sm"
-    >
-      <i className="ti ti-arrow-left text-sm" />
-      {children || 'Voltar'}
     </button>
   )
 }
@@ -159,16 +168,6 @@ export function Carregando({ children = 'Carregando…', className = '' }) {
 // Bloco de carregamento no formato do conteúdo que vai aparecer
 export function Skeleton({ className = '' }) {
   return <div aria-hidden="true" className={`bg-gray-200/70 rounded-lg animate-pulse ${className}`} />
-}
-
-export function SkeletonList({ count = 3, className = '', itemClassName = 'h-[76px] rounded-2xl' }) {
-  return (
-    <div role="status" aria-label="Carregando" className={className}>
-      {Array.from({ length: count }, (_, i) => (
-        <Skeleton key={i} className={itemClassName} />
-      ))}
-    </div>
-  )
 }
 
 export function Modal({ open, onClose, title, children }) {

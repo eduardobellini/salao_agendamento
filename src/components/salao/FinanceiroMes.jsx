@@ -90,7 +90,7 @@ export function FinanceiroMes({
   return (
     <div className="space-y-5">
       {/* ── Seletor de Mês Simples ── */}
-      <div className="bg-white rounded-2xl ring-1 ring-gray-900/5 p-3.5 shadow-soft">
+      <div className="bg-white rounded-2xl p-3.5 shadow-soft">
         <div className="flex items-center justify-between gap-2">
           <button
             type="button"
@@ -166,7 +166,7 @@ export function FinanceiroMes({
       ) : dados && !needsMigration ? (
         <>
           {/* ── 1. Grande Cartão de Ganhos do Mês ── */}
-          <div className="bg-gradient-to-br from-brand-600 to-brand-800 text-white rounded-3xl p-6 shadow-float">
+          <div className="bg-brand-500 text-white rounded-3xl p-6 shadow-float">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="text-brand-100 text-sm font-medium">
@@ -175,9 +175,6 @@ export function FinanceiroMes({
                 <p className="font-sans text-4xl sm:text-[2.75rem] leading-none font-semibold tracking-tight tabular-nums mt-2">
                   {formatBRL(receitaTotal)}
                 </p>
-              </div>
-              <div className="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center shrink-0">
-                <i className="ti ti-coin text-2xl text-white" aria-hidden="true" />
               </div>
             </div>
 
@@ -197,16 +194,16 @@ export function FinanceiroMes({
             )}
 
             {/* Divisão clara: o que já foi atendido vs o que ainda está agendado */}
-            <div className="grid grid-cols-2 gap-2.5 mt-5 pt-4 border-t border-white/15">
-              <div className="bg-white/10 rounded-2xl px-3.5 py-2.5">
+            <div className="grid grid-cols-2 divide-x divide-white/20 mt-5 pt-4 border-t border-white/20">
+              <div className="first:pr-4 last:pl-4">
                 <p className="text-xs text-brand-100">Já atendido</p>
-                <p className="font-semibold text-base tabular-nums mt-0.5">
+                <p className="font-semibold text-lg tabular-nums mt-0.5">
                   {formatBRL(receitaRealizada)}
                 </p>
               </div>
-              <div className="bg-white/10 rounded-2xl px-3.5 py-2.5">
+              <div className="first:pr-4 last:pl-4">
                 <p className="text-xs text-brand-100">Ainda agendado</p>
-                <p className="font-semibold text-base tabular-nums mt-0.5">
+                <p className="font-semibold text-lg tabular-nums mt-0.5">
                   {formatBRL(receitaPrevista)}
                 </p>
               </div>
@@ -223,10 +220,8 @@ export function FinanceiroMes({
           </div>
 
           {/* ── 2. Quatro Cartões Fáceis de Clientes e Agendamentos ── */}
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-px bg-gray-200 rounded-3xl overflow-hidden shadow-soft">
             <CardMetrica
-              icon="calendar-check"
-              corIcone="bg-brand-50 text-brand-600"
               valor={dados.total_agendamentos ?? 0}
               titulo="Agendamentos no mês"
               explicacao={
@@ -237,8 +232,6 @@ export function FinanceiroMes({
             />
 
             <CardMetrica
-              icon="users"
-              corIcone="bg-teal-50 text-teal-700"
               valor={dados.clientes_unicos_mes ?? 0}
               titulo="Clientes no mês"
               explicacao={
@@ -249,16 +242,12 @@ export function FinanceiroMes({
             />
 
             <CardMetrica
-              icon="user-check"
-              corIcone="bg-amber-50 text-amber-700"
               valor={dados.clientes_ativos ?? 0}
               titulo="Clientes ativas"
               explicacao="Vieram ao salão nos últimos 60 dias"
             />
 
             <CardMetrica
-              icon="heart"
-              corIcone="bg-pink-50 text-pink-700"
               valor={dados.clientes_recorrentes_total ?? 0}
               titulo="Clientes recorrentes"
               explicacao={
@@ -270,7 +259,7 @@ export function FinanceiroMes({
           </div>
 
           {/* ── 3. Gráfico Simples: Movimento Dia a Dia ── */}
-          <section className="bg-white rounded-3xl ring-1 ring-gray-900/5 p-5 shadow-soft">
+          <section className="bg-white rounded-3xl p-5 shadow-soft">
             <div className="flex items-start justify-between gap-3 mb-4">
               <div>
                 <h2 className="font-display text-lg font-normal text-gray-900">
@@ -282,7 +271,7 @@ export function FinanceiroMes({
               </div>
               {melhorDia && maxDiaTotal > 0 && (
                 <div className="bg-brand-50 text-brand-800 px-3 py-1.5 rounded-xl text-right shrink-0">
-                  <p className="text-[11px] font-medium text-brand-600">Melhor dia</p>
+                  <p className="text-xs font-medium text-brand-600">Melhor dia</p>
                   <p className="text-xs font-bold tabular-nums">
                     Dia {melhorDia.dia} · {formatBRL(melhorDia.total)}
                   </p>
@@ -332,7 +321,7 @@ export function FinanceiroMes({
                 </div>
 
                 {/* Legenda simples dos dias */}
-                <div className="flex justify-between text-[11px] text-gray-400 tabular-nums px-1 mb-3">
+                <div className="flex justify-between text-xs text-gray-400 tabular-nums px-1 mb-3">
                   <span>Dia 1</span>
                   <span>Dia 10</span>
                   <span>Dia 20</span>
@@ -372,8 +361,8 @@ export function FinanceiroMes({
           </section>
 
           {/* ── 4. Ganhos por Profissional no Mês ── */}
-          <section className="bg-white rounded-3xl ring-1 ring-gray-900/5 p-5 shadow-soft">
-            <h2 className="font-display text-lg font-normal text-gray-900 mb-0.5">
+          <section className="bg-white rounded-3xl p-5 shadow-soft">
+            <h2 className="font-display text-xl font-normal text-gray-900 mb-0.5">
               Ganhos por profissional
             </h2>
             <p className="text-xs text-gray-500 mb-4">
@@ -424,8 +413,8 @@ export function FinanceiroMes({
 
           {/* ── 5. Serviços Mais Pedidos no Mês ── */}
           {porServico.length > 0 && (
-            <section className="bg-white rounded-3xl ring-1 ring-gray-900/5 p-5 shadow-soft">
-              <h2 className="font-display text-lg font-normal text-gray-900 mb-0.5">
+            <section className="bg-white rounded-3xl p-5 shadow-soft">
+              <h2 className="font-display text-xl font-normal text-gray-900 mb-0.5">
                 Serviços que mais saíram
               </h2>
               <p className="text-xs text-gray-500 mb-4">
@@ -456,8 +445,8 @@ export function FinanceiroMes({
           )}
 
           {/* ── 6. Clientes Fiéis & Recorrentes ── */}
-          <section className="bg-white rounded-3xl ring-1 ring-gray-900/5 p-5 shadow-soft">
-            <h2 className="font-display text-lg font-normal text-gray-900 mb-0.5">
+          <section className="bg-white rounded-3xl p-5 shadow-soft">
+            <h2 className="font-display text-xl font-normal text-gray-900 mb-0.5">
               Clientes mais frequentes
             </h2>
             <p className="text-xs text-gray-500 mb-4">
@@ -484,7 +473,7 @@ export function FinanceiroMes({
                             {c.nome}
                           </p>
                           <span
-                            className={`text-[11px] font-semibold px-2 py-0.5 rounded-full tabular-nums ${
+                            className={`text-xs font-semibold px-2 py-0.5 rounded-full tabular-nums ${
                               visitas >= 2
                                 ? 'bg-brand-50 text-brand-700'
                                 : 'bg-gray-100 text-gray-600'
@@ -525,21 +514,12 @@ export function FinanceiroMes({
   )
 }
 
-function CardMetrica({ icon, corIcone, valor, titulo, explicacao }) {
+function CardMetrica({ valor, titulo, explicacao }) {
   return (
-    <div className="bg-white rounded-3xl ring-1 ring-gray-900/5 p-4 shadow-soft flex flex-col justify-between">
-      <div className="flex items-center justify-between gap-2 mb-2">
-        <span className={`w-9 h-9 rounded-xl flex items-center justify-center ${corIcone}`}>
-          <i className={`ti ti-${icon} text-lg`} aria-hidden="true" />
-        </span>
-      </div>
-      <div>
-        <p className="font-sans text-3xl font-semibold tracking-tight text-gray-900 tabular-nums leading-none">
-          {valor}
-        </p>
-        <p className="text-sm font-semibold text-gray-800 mt-1.5 leading-snug">{titulo}</p>
-        <p className="text-xs text-gray-500 mt-0.5 leading-snug">{explicacao}</p>
-      </div>
+    <div className="bg-white p-4 sm:p-5">
+      <p className="text-3xl font-semibold tracking-tight text-gray-900 tabular-nums leading-none">{valor}</p>
+      <p className="text-sm font-semibold text-gray-800 mt-2 leading-snug">{titulo}</p>
+      <p className="text-xs text-gray-500 mt-0.5 leading-snug">{explicacao}</p>
     </div>
   )
 }

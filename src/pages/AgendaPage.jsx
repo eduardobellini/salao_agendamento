@@ -7,7 +7,7 @@ import {
   sairDaAgenda,
   EVENTO_SESSAO_EXPIRADA,
 } from '../hooks/useAgendamento'
-import { Spinner, ErrorBox } from '../components/shared/UI'
+import { Spinner, ErrorBox, Folha, Topo } from '../components/shared/UI'
 import { VisaoDia } from '../components/salao/VisaoDia'
 import { FinanceiroMes } from '../components/salao/FinanceiroMes'
 import { FinanceiroPeriodo } from '../components/salao/FinanceiroPeriodo'
@@ -43,18 +43,13 @@ function PasswordScreen({ onAuth }) {
   }
 
   return (
-    <div className="min-h-[calc(100svh-57px)] flex items-center justify-center p-6">
-      <div className="bg-white rounded-3xl ring-1 ring-gray-900/5 p-7 sm:p-8 max-w-sm w-full shadow-soft">
-        <div className="w-14 h-14 bg-brand-50 rounded-2xl flex items-center justify-center mx-auto mb-5">
-          <i className="ti ti-building-store text-brand-600 text-2xl" aria-hidden="true" />
-        </div>
-        <h1 className="font-display text-2xl font-normal tracking-tight text-gray-900 text-center mb-1.5">
-          Painel do Salão
-        </h1>
-        <p className="text-gray-500 text-sm text-center mb-6">
-          Digite a senha da equipe para ver quanto entra hoje, a agenda e o financeiro do mês.
-        </p>
-
+    <div>
+      <Topo
+        title="Painel do Salão"
+        subtitle="Digite a senha da equipe para ver quanto entra hoje, a agenda e o financeiro do mês."
+      />
+      <div className="max-w-lg mx-auto px-3 sm:px-0 -mt-10 pb-8">
+        <Folha className="py-5">
         <form onSubmit={submit} className="flex flex-col gap-3">
           <label htmlFor="senha-painel" className="sr-only">
             Senha do salão
@@ -102,6 +97,7 @@ function PasswordScreen({ onAuth }) {
             {loading ? <Spinner size="sm" color="white" /> : 'Entrar no painel'}
           </button>
         </form>
+        </Folha>
       </div>
     </div>
   )
@@ -177,66 +173,55 @@ export default function AgendaPage({ active = true }) {
   }
 
   return (
-    <div className="min-h-[calc(100svh-57px)] pt-6 pb-12 sm:pt-8 px-4">
-      <div className="max-w-xl mx-auto">
-        {/* ── Topo do Painel ── */}
-        <div className="flex items-center justify-between gap-3 mb-5">
-          <div>
-            <h1 className="font-display text-[1.75rem] leading-tight font-normal tracking-tight text-gray-900">
-              Painel do Salão
-            </h1>
-            <p className="text-xs text-gray-500 mt-0.5">
-              Acompanhe a agenda, os ganhos e suas clientes
-            </p>
-          </div>
-
-          <div className="flex items-center gap-1.5">
+    <div>
+      <Topo
+        title="Painel do Salão"
+        subtitle="Acompanhe a agenda, os ganhos e suas clientes"
+        largura="max-w-xl"
+        acoes={
+          <div className="flex items-center gap-1.5 shrink-0">
             <button
               type="button"
               onClick={atualizarTudo}
               aria-label="Atualizar dados"
               title="Atualizar dados"
-              className="w-10 h-10 rounded-xl bg-white ring-1 ring-inset ring-gray-200
-                hover:bg-gray-50 active:scale-95 text-gray-600 flex items-center justify-center transition"
+              className="w-10 h-10 rounded-xl ring-1 ring-inset ring-white/20 text-petal-200
+                hover:bg-white/10 active:scale-95 flex items-center justify-center transition"
             >
               <i className="ti ti-refresh text-base" aria-hidden="true" />
             </button>
-
             <button
               type="button"
               onClick={() => { sairDaAgenda(senha); setSenha(null) }}
-              className="h-10 px-3 rounded-xl bg-white ring-1 ring-inset ring-gray-200
-                hover:bg-gray-50 active:scale-95 text-gray-600 text-xs font-semibold
-                flex items-center gap-1.5 transition"
+              aria-label="Sair"
+              title="Sair"
+              className="w-10 h-10 rounded-xl ring-1 ring-inset ring-white/20 text-petal-200
+                hover:bg-white/10 active:scale-95 flex items-center justify-center transition"
             >
-              <i className="ti ti-logout text-sm" aria-hidden="true" />
-              Sair
+              <i className="ti ti-logout text-base" aria-hidden="true" />
             </button>
           </div>
-        </div>
-
+        }
+      />
+      <div className="relative max-w-xl mx-auto px-3 sm:px-0 -mt-10 pb-8">
         {/* ── Botões grandes de troca: Hoje & Agenda vs Financeiro do Mês ── */}
         <div
           role="tablist"
           aria-label="Seções do painel"
-          className="grid grid-cols-2 gap-1.5 p-1.5 bg-gray-200/70 rounded-2xl mb-5"
+          className="grid grid-cols-2 gap-1.5 p-1 bg-gray-200 rounded-2xl mb-4"
         >
           <button
             type="button"
             role="tab"
             aria-selected={secao === 'dia'}
             onClick={() => setSecao('dia')}
-            className={`flex items-center justify-center gap-2 py-3 px-3 rounded-xl text-sm font-semibold
+            className={`flex items-center justify-center gap-2 py-3 px-2 rounded-xl text-sm font-semibold
               transition-all active:scale-[0.98]
               ${secao === 'dia'
                 ? 'bg-white text-gray-900 shadow-sm'
                 : 'text-gray-600 hover:text-gray-900'
               }`}
           >
-            <i
-              className={`ti ti-cash text-lg ${secao === 'dia' ? 'text-brand-600' : ''}`}
-              aria-hidden="true"
-            />
             <span>Ganhos do Dia</span>
           </button>
 
@@ -245,17 +230,13 @@ export default function AgendaPage({ active = true }) {
             role="tab"
             aria-selected={secao === 'financeiro'}
             onClick={() => setSecao('financeiro')}
-            className={`flex items-center justify-center gap-2 py-3 px-3 rounded-xl text-sm font-semibold
+            className={`flex items-center justify-center gap-2 py-3 px-2 rounded-xl text-sm font-semibold
               transition-all active:scale-[0.98]
               ${secao === 'financeiro'
                 ? 'bg-white text-gray-900 shadow-sm'
                 : 'text-gray-600 hover:text-gray-900'
               }`}
           >
-            <i
-              className={`ti ti-chart-bar text-lg ${secao === 'financeiro' ? 'text-brand-600' : ''}`}
-              aria-hidden="true"
-            />
             <span>Financeiro do Mês</span>
           </button>
         </div>
@@ -276,7 +257,7 @@ export default function AgendaPage({ active = true }) {
             onRefresh={refetchDia}
           />
         ) : (
-          <div className="space-y-5">
+          <div className="space-y-4">
           <FinanceiroPeriodo senha={senha} />
           <FinanceiroMes
             ano={mesRef.ano}

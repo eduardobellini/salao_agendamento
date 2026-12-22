@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useAgendamentosCliente, cancelarAgendamento, getServicosDoAgendamento } from '../hooks/useAgendamento'
 import { DAYS, MONTHS, COR_MAP } from '../lib/constants'
-import { Spinner, ErrorBox, PageTitle, Carregando } from '../components/shared/UI'
+import { Spinner, ErrorBox, Folha, Topo, Carregando } from '../components/shared/UI'
 
 function formatPhone(raw) {
   const digits = raw.replace(/\D/g, '').slice(0, 11)
@@ -48,18 +48,15 @@ export default function MeusAgendamentosPage() {
   }
 
   return (
-    <div className="min-h-[calc(100svh-57px)] pt-6 pb-12 sm:pt-10 px-4">
-      <div className="max-w-lg mx-auto">
+    <div>
+      <Topo
+        title="Meus horários"
+        subtitle="Digite o WhatsApp usado no agendamento para ver ou cancelar seus horários."
+      />
+      <div className="max-w-lg mx-auto px-3 sm:px-0 -mt-10 pb-8">
 
         {/* Busca por telefone */}
-        <div
-          className="animate-surgir bg-white rounded-3xl ring-1 ring-gray-900/5 p-5 pt-6 sm:p-8 shadow-soft mb-6"
-        >
-          <PageTitle
-            title="Meus horários"
-            subtitle="Digite o WhatsApp usado no agendamento para ver ou cancelar seus horários."
-          />
-
+        <Folha className="py-5 mb-5">
           <form onSubmit={handleSearch} className="flex gap-2">
             <label htmlFor="busca-phone" className="sr-only">WhatsApp</label>
             <div className="relative flex-1">
@@ -89,7 +86,7 @@ export default function MeusAgendamentosPage() {
               Buscar
             </button>
           </form>
-        </div>
+        </Folha>
 
         <ErrorBox className="mb-4" onRetry={refetch}>{loadError}</ErrorBox>
 

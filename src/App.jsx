@@ -60,7 +60,7 @@ export default function App() {
       {/* O ::before cobre o vão acima do cabeçalho quando o iPhone "estica" a página */}
       <nav
         aria-label="Principal"
-        className="sticky top-0 z-nav bg-brand-900 text-gray-50 border-b border-white/10
+        className="sticky top-0 z-nav bg-brand-900 text-gray-50
           before:content-[''] before:absolute before:inset-x-0 before:bottom-full before:h-[50vh] before:bg-brand-900"
       >
         <div className="max-w-3xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
